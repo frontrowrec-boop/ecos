@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ecos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
+<title>Ecos</title>
+<meta name="claude:search" content="Apresentação imersiva de um universo ficcional de marca, lida rolando a tela como um filme, com uma trilha sonora que muda a cada era. Cada uma das sete eras tem uma animação própria feita de pontos e luz: uma grade de pontos que representa o povo e o laranja crescendo de era em era. Cada era mostra também uma pequena foto de referência no canto. No celular, abre com uma animação de rádio sintonizando. Visual escuro com grão de filme, parecido com um site de lançamento de filme ou um documentário interativo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Um mundo só (escuro). Layout: rolagem como filme; cada era é uma tela com animação própria; o povo é uma grade de pontos e o laranja cresce de era em era. */
+:root{
+  --preto:#0b0b0b;
+  --branco:#e9e7e1;
+  --concreto:#8a8a86;
+  --queimado:#3a3633;
+  --laranja:#ff4300;
+  --texto:#cfcac1;
+  --f-cupula:'Libre Caslon Text', Georgia, serif;
+  --f-blocos:'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --f-frr:'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --f-corpo:'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --gut:clamp(20px, 5vw, 72px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--preto);color:var(--texto);font-family:var(--f-corpo);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img,canvas{max-width:100%;display:block}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--laranja)}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--laranja);outline-offset:3px}
+.mono{font-family:var(--f-blocos);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--concreto)}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 var(--gut)}
+.sec{padding:clamp(72px,12vw,160px) 0}
+.laranja{color:var(--laranja)}
+.brasa{color:#e0773f}
+
+/* Grão de filme por cima de tudo */
+.grao{position:fixed;inset:-50%;z-index:40;pointer-events:none;opacity:.075;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grao 1s steps(6) infinite}
+@keyframes grao{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+/* Barra fixa */
+.topo{position:fixed;inset:0 0 auto 0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:calc(14px + env(safe-area-inset-top,0px)) var(--gut) 14px;background:linear-gradient(#0b0b0bf0,#0b0b0b00)}
+.topo .marca{font-family:var(--f-cupula);font-weight:700;letter-spacing:.14em;color:var(--branco);text-decoration:none;font-size:15px;justify-self:start}
+.ano{font-family:var(--f-blocos);font-size:12px;letter-spacing:.2em;color:var(--branco);opacity:0;transition:opacity .4s;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ano.on{opacity:1}
+.ano span{color:var(--concreto)}
+.som{justify-self:end;white-space:nowrap;display:inline-flex;align-items:center;gap:10px;font-family:var(--f-blocos);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--branco);background:#0b0b0b99;border:1px solid var(--queimado);padding:8px 13px;cursor:pointer}
+.som .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.som .eq i{width:2px;height:3px;background:currentColor}
+.som[aria-pressed="true"]{border-color:var(--laranja);color:var(--laranja)}
+.som[aria-pressed="true"] .eq i{animation:eq .9s ease-in-out infinite}
+.som .eq i:nth-child(2){animation-delay:-.3s}.som .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.som:hover{border-color:var(--concreto)}
+@media (max-width:560px){.ano{display:none}.topo{grid-template-columns:1fr auto}.som{padding:8px 11px;font-size:11px}}
+
+/* Medidor do laranja */
+.medidor{position:fixed;right:clamp(10px,2vw,28px);top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.medidor a{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-blocos);font-size:11px;letter-spacing:.1em;color:#5d5a55;transition:color .3s}
+.medidor a span.bar{display:block;width:26px;height:3px;background:#2a2826;position:relative;overflow:hidden;transition:width .3s}
+.medidor a span.bar i{position:absolute;inset:0 auto 0 0;background:var(--laranja)}
+.medidor a.on{color:var(--branco)}
+.medidor a.on span.bar{width:44px}
+@media (max-width:760px){.medidor{display:none}}
+
+/* Legenda da Rádio */
+.noar{position:fixed;left:50%;bottom:calc(clamp(12px,3vw,28px) + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:25;width:min(760px,calc(100% - 32px));background:#0b0b0bee;border:1px solid #2a2826;border-left:3px solid var(--laranja);padding:14px 18px 16px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+.noar.on{opacity:1;transform:translate(-50%,0)}
+.noar .mono{display:flex;align-items:center;gap:10px;color:var(--laranja);font-size:11px}
+.noar .mono b{width:7px;height:7px;border-radius:50%;background:var(--laranja);animation:pisca 1.2s steps(2) infinite}
+.noar p{margin-top:6px;font-size:clamp(16px,1.6vw,19px);line-height:1.45;color:var(--branco);min-height:1.45em}
+
+/* Abertura */
+.abertura{min-height:96svh;display:flex;flex-direction:column;justify-content:center;gap:34px;padding:120px var(--gut) 80px;position:relative;overflow:hidden;isolation:isolate}
+.abertura canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.selo{width:92px;height:92px}
+.abertura .radio{display:flex;align-items:center;gap:10px}
+.abertura .radio b{width:8px;height:8px;border-radius:50%;background:#c33;display:inline-block;animation:pisca 1.6s steps(2) infinite}
+@keyframes pisca{50%{opacity:.2}}
+.abertura h1{font-family:var(--f-cupula);font-weight:400;color:var(--branco);font-size:clamp(42px,8.4vw,120px);line-height:1;letter-spacing:-.015em;max-width:14ch}
+.abertura h1 em{font-style:italic}
+.abertura .sub{max-width:52ch;color:#a9a49b;font-size:16.5px}
+.acoes{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+.botao{display:inline-flex;align-items:center;gap:12px;font-family:var(--f-blocos);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#140600;background:var(--laranja);border:0;padding:14px 20px;cursor:pointer;text-decoration:none}
+.botao:hover{background:#ff6a33}
+.botao svg{width:14px;height:14px}
+.desce{font-family:var(--f-blocos);font-size:12px;letter-spacing:.16em;color:var(--concreto);text-decoration:none;display:inline-flex;gap:10px;align-items:center}
+.desce::after{content:"";width:1px;height:26px;background:var(--concreto);animation:desce 2s ease-in-out infinite}
+@keyframes desce{0%,100%{transform:scaleY(.3);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}}
+
+/* Carta */
+.carta-sec{background:#101010}
+.carta{background:var(--branco);color:#141414;max-width:760px;margin:0 auto;padding:clamp(28px,6vw,64px);display:flex;flex-direction:column;gap:26px;box-shadow:0 40px 100px #000a;position:relative}
+.carta::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,transparent 60%,#6b4a2f14 100%)}
+.carta header{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;border-bottom:1px solid #14141433;padding-bottom:24px}
+.carta header h2{font-family:var(--f-cupula);font-weight:700;letter-spacing:.12em;font-size:clamp(22px,3.4vw,32px)}
+.carta header p{font-family:var(--f-cupula);font-style:italic;font-size:15px;color:#45433f}
+.lei{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;font-family:var(--f-cupula);font-size:17px;line-height:1.6}
+.lei b{font-weight:700;letter-spacing:.06em;font-size:14px;padding-top:3px}
+.lei .par{grid-column:2;font-family:var(--f-blocos);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#a33010;margin-top:-10px}
+.carta footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--f-blocos);font-size:11px;letter-spacing:.14em;color:#45433f;border-top:1px solid #14141433;padding-top:18px}
+@media (max-width:520px){.lei{grid-template-columns:minmax(0,1fr)}.lei .par{grid-column:1;margin-top:-8px}}
+.legenda{max-width:760px;margin:28px auto 0;color:var(--concreto);font-size:15px}
+
+/* Profecia */
+.profecia{text-align:center;display:flex;flex-direction:column;align-items:center;gap:28px}
+.profecia blockquote{margin:0;font-family:var(--f-cupula);font-style:italic;color:var(--branco);font-size:clamp(24px,3.6vw,42px);line-height:1.35;max-width:30ch}
+.profecia blockquote .veneno{color:var(--concreto)}
+.profecia p{max-width:54ch;color:var(--concreto)}
+
+/* Eras */
+.era{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate;background:#0b0b0b}
+.era canvas.cena{position:absolute;inset:0;width:100%;height:100%;z-index:-3}
+.era::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#0b0b0b 0%,#0b0b0b00 20%,#0b0b0b33 42%,#0b0b0bd9 70%,#0b0b0bf7 100%)}
+.numeral{position:absolute;right:calc(var(--gut) + 40px);top:clamp(70px,10vh,120px);z-index:-1;font-family:var(--f-cupula);font-weight:400;font-size:clamp(150px,28vw,400px);line-height:.8;color:transparent;-webkit-text-stroke:1px #e9e7e11f;user-select:none;pointer-events:none}
+.era-txt{width:100%;max-width:1200px;margin:0 auto;padding:0 var(--gut) clamp(48px,8vw,96px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+.era-num{font-family:var(--f-blocos);font-size:13px;letter-spacing:.16em;color:var(--branco);display:flex;gap:14px;align-items:center}
+.era-num i{display:inline-block;height:3px;width:56px;background:#ffffff22;position:relative}
+.era-num i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--lar,0%);background:var(--laranja)}
+.era h2{font-family:var(--f-frr);font-weight:800;color:var(--branco);font-size:clamp(46px,7.6vw,108px);line-height:.94;letter-spacing:-.025em;margin-top:14px}
+.era .corpo{display:flex;flex-direction:column;gap:14px;font-size:17px;color:#e2ddd4;max-width:46ch}
+.era .corpo strong{color:var(--branco);font-weight:500}
+.ouvir{align-self:flex-start;margin-top:6px;display:inline-flex;align-items:center;gap:10px;font-family:var(--f-blocos);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--branco);background:#0b0b0b80;border:1px solid #e9e7e133;padding:9px 14px;cursor:pointer}
+.ouvir:hover,.ouvir.tocando{border-color:var(--laranja);color:var(--laranja)}
+.ouvir svg{width:11px;height:11px}
+@media (max-width:820px){.era-txt{grid-template-columns:minmax(0,1fr)}.numeral{right:var(--gut)}}
+
+/* Personagens */
+.titulo-sec{display:flex;flex-direction:column;gap:14px;margin-bottom:clamp(32px,5vw,56px);max-width:62ch}
+.titulo-sec h2{font-family:var(--f-frr);font-weight:800;color:var(--branco);font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-.02em}
+.pessoas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1px;background:#1f1e1c;border:1px solid #1f1e1c}
+.pessoa{background:var(--preto);padding:30px 26px;display:flex;flex-direction:column;gap:12px;transition:background .3s}
+.pessoa:hover{background:#121212}
+.pessoa .sig{width:48px;height:48px;margin-bottom:6px}
+.pessoa h3{font-family:var(--f-frr);font-weight:700;font-size:28px;color:var(--branco);line-height:1.1}
+.pessoa.lado-cupula h3{font-family:var(--f-cupula);font-weight:700}
+.pessoa p{font-size:15.5px}
+.pessoa .frase{font-family:var(--f-cupula);font-style:italic;color:var(--branco);font-size:16px;border-left:2px solid var(--queimado);padding-left:14px;margin-top:auto}
+.pessoa.lado-frr .frase{border-color:var(--laranja)}
+
+/* Final */
+.final{background:var(--laranja);color:#1a0a03;position:relative;overflow:hidden;isolation:isolate}
+.final canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.5}
+.final .mono{color:#5a1a00}
+.final h2{font-family:var(--f-frr);font-weight:800;font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-.02em;color:#140600}
+.passos{list-style:none;margin:clamp(32px,5vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));border-top:2px solid #14060033}
+.passos li{padding:26px 24px 26px 0;border-bottom:2px solid #14060033;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;font-size:16.5px;line-height:1.5}
+.passos li b{font-family:var(--f-blocos);font-weight:500;font-size:13px;padding-top:4px}
+.passos li strong{display:block;font-family:var(--f-frr);font-weight:700;font-size:20px;margin-bottom:4px;color:#140600}
+.ultima{margin-top:clamp(48px,7vw,88px);max-width:40ch;font-family:var(--f-cupula);font-style:italic;font-size:clamp(22px,2.6vw,32px);line-height:1.4;color:#140600}
+.frase-final{padding:clamp(96px,16vw,200px) var(--gut);text-align:center;display:flex;flex-direction:column;gap:22px;align-items:center}
+.frase-final p.grande{font-family:var(--f-frr);font-weight:800;color:var(--branco);font-size:clamp(40px,7vw,96px);line-height:1;letter-spacing:-.02em;max-width:16ch}
+.frase-final p.grande span{color:var(--laranja)}
+
+/* Manifesto */
+.manifesto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.manifesto .voz{display:flex;flex-direction:column;gap:14px}
+.manifesto .voz p{font-size:18px;color:#e2ddd4}
+.manifesto .voz.frr p{font-family:var(--f-frr);font-weight:500}
+.manifesto .voz.frentes{border-left:2px solid var(--laranja);padding-left:clamp(18px,3vw,36px)}
+.manifesto .voz.frentes p{font-family:var(--f-blocos);font-size:15.5px;line-height:1.75}
+.manifesto .voz .fecho{color:var(--laranja);font-weight:700}
+@media (max-width:820px){.manifesto{grid-template-columns:minmax(0,1fr)}}
+
+/* Espelho */
+.espelho{width:100%;border-collapse:collapse}
+.espelho th{text-align:left;font-family:var(--f-blocos);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--concreto);padding:0 0 14px;border-bottom:1px solid var(--queimado)}
+.espelho td{padding:18px 18px 18px 0;border-bottom:1px solid #222;vertical-align:top;font-size:16.5px}
+.espelho td:first-child{font-family:var(--f-cupula);color:var(--branco);width:42%}
+.espelho td:last-child{color:#e2ddd4}
+.espelho tr td:last-child::before{content:"→ ";color:var(--laranja)}
+
+/* Negócio */
+.proposta{display:inline-flex;align-self:flex-start;font-family:var(--f-blocos);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--laranja);border:1px solid var(--laranja);padding:4px 10px}
+.usos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.uso{border:1px solid #262422;padding:26px 22px;display:flex;flex-direction:column;gap:12px;background:#0f0f0f;transition:border-color .3s}
+.uso:hover{border-color:#4a3a30}
+.uso .mono{color:var(--laranja)}
+.uso h3{font-family:var(--f-frr);font-weight:700;font-size:22px;color:var(--branco);line-height:1.15}
+.uso p{font-size:15.5px}
+.proximos{margin-top:clamp(48px,7vw,80px);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.proximos ol{margin:0;padding:0;list-style:none;counter-reset:p;display:flex;flex-direction:column}
+.proximos li{counter-increment:p;display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;padding:18px 0;border-bottom:1px solid #222;font-size:16.5px;color:#e2ddd4}
+.proximos li::before{content:counter(p,decimal-leading-zero);font-family:var(--f-blocos);color:var(--laranja);font-size:13px;padding-top:4px}
+.proximos h3{font-family:var(--f-frr);font-weight:800;font-size:32px;color:var(--branco);line-height:1.05}
+@media (max-width:760px){.proximos{grid-template-columns:minmax(0,1fr)}}
+
+.casa{padding:clamp(96px,14vw,180px) var(--gut);text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px;border-top:1px solid #1d1c1b}
+.casa p.grande{font-family:var(--f-frr);font-weight:800;color:var(--branco);font-size:clamp(36px,6vw,80px);letter-spacing:-.02em;line-height:1}
+.casa .assin{font-family:var(--f-frr);font-weight:700;letter-spacing:.24em;color:var(--laranja);font-size:15px}
+.rodape{padding:28px var(--gut) 110px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #1d1c1b}
+
+
+/* Foto de referência no canto de cada era */
+.ref{position:absolute;top:clamp(72px,9vh,96px);left:var(--gut);z-index:2;margin:0;width:clamp(116px,15vw,210px);background:#0b0b0b;border:1px solid #e9e7e126;padding:6px 6px 0;cursor:zoom-in;transform-origin:top left;transition:transform .35s ease,box-shadow .35s;box-shadow:0 12px 40px #0009}
+.ref img{width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.9)}
+.ref figcaption{font-family:var(--f-blocos);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--concreto);padding:6px 0 7px}
+.ref:hover,.ref:focus-visible,.ref.grande{transform:scale(1.9);z-index:5;box-shadow:0 20px 60px #000c}
+.ref.grande{cursor:zoom-out}
+@media (max-width:760px){.era::before{background:linear-gradient(180deg,#0b0b0b 0%,#0b0b0b40 18%,#0b0b0bb0 40%,#0b0b0be6 62%,#0b0b0bf7 100%)}.era{flex-direction:column;justify-content:space-between;align-items:stretch}.ref{position:relative;top:auto;left:auto;align-self:flex-start;margin:calc(70px + env(safe-area-inset-top,0px)) var(--gut) 28px;width:128px}.ref:hover,.ref.grande{transform:scale(2.2)}}
+.noar .ouvir{margin-top:10px}.noar .ouvir[hidden]{display:none}
+
+/* Abertura no celular */
+.travado,.travado body{overflow:hidden}
+.splash{position:fixed;inset:0;z-index:60;background:#0b0b0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;text-align:center;transition:opacity .6s ease}
+.splash[hidden]{display:none}
+.splash canvas{position:absolute;inset:0;width:100%;height:100%}
+.splash > *:not(canvas){position:relative}
+.sp-topo{position:absolute !important;top:calc(18px + env(safe-area-inset-top,0px));left:20px;right:20px;display:flex;justify-content:space-between;color:var(--concreto)}
+.sp-topo #spFreq{color:var(--branco);font-variant-numeric:tabular-nums}
+.sp-selo{width:112px;height:112px;margin-top:-14vh}
+.sp-selo *{stroke-dasharray:1;stroke-dashoffset:1;animation:traco 1.1s ease forwards 1.2s}
+.sp-selo :nth-child(2){animation-delay:1.45s}.sp-selo :nth-child(3){animation-delay:1.7s}.sp-selo :nth-child(4){animation-delay:1.85s}.sp-selo :nth-child(5){animation-delay:2s}
+@keyframes traco{to{stroke-dashoffset:0}}
+.splash .sp-selo{animation:someSelo .5s ease forwards 3.2s}
+@keyframes someSelo{to{opacity:0;transform:scale(.85)}}
+.sp-fim{position:absolute !important;left:24px;right:24px;bottom:calc(9vh + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
+.sp-titulo{font-family:var(--f-cupula);font-weight:700;letter-spacing:.2em;color:var(--branco);font-size:clamp(56px,18vw,96px);line-height:1;margin-right:-.2em}
+.sp-botoes{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px;margin-top:22px}
+.sp-botoes .botao{justify-content:center;padding:16px 20px}
+.sp-mudo{font-family:var(--f-blocos);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--branco);background:transparent;border:1px solid #e9e7e140;padding:15px 20px;cursor:pointer}
+.sp-dica{color:#5d5a55;font-size:10.5px;margin-top:4px}
+.splash.fim .sp-fim{opacity:1;transform:none;pointer-events:auto}
+.splash.pulo .sp-selo{opacity:0}
+.splash.sai{opacity:0;pointer-events:none}
+
+/* Entrada suave onde o navegador suporta; o conteúdo fica visível em repouso */
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .surge{animation:surge linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+    @keyframes surge{from{opacity:.15;transform:translateY(28px)}to{opacity:1;transform:none}}
+    .numeral{animation:sobe linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+    @keyframes sobe{from{transform:translateY(80px)}to{transform:translateY(-80px)}}
+  }
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grao,.abertura .radio b,.desce::after,.noar .mono b,.sp-selo,.sp-selo *{animation:none}.sp-selo *{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="grao" aria-hidden="true"></div>
+<div class="splash" id="splash" hidden>
+  <canvas aria-hidden="true"></canvas>
+  <div class="sp-topo mono"><span>Sintonizando</span><span id="spFreq">88.0 FM</span></div>
+  <svg class="sp-selo" viewBox="0 0 88 88" aria-hidden="true">
+    <circle cx="44" cy="44" r="42" fill="none" stroke="#e9e7e1" stroke-width="1.5" pathLength="1"/>
+    <circle cx="44" cy="44" r="35" fill="none" stroke="#e9e7e1" stroke-width=".75" pathLength="1"/>
+    <path d="M22 54 A22 22 0 0 1 66 54" fill="none" stroke="#e9e7e1" stroke-width="2" pathLength="1"/>
+    <line x1="18" y1="54" x2="70" y2="54" stroke="#e9e7e1" stroke-width="2" pathLength="1"/>
+    <line x1="44" y1="26" x2="44" y2="20" stroke="#e9e7e1" stroke-width="2" pathLength="1"/>
+  </svg>
+  <div class="sp-fim">
+    <p class="sp-titulo">ECOS</p>
+    <p class="mono">Um universo da FrontRow Records</p>
+    <div class="sp-botoes">
+      <button class="botao" type="button" id="spSom"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Entrar com som</button>
+      <button class="sp-mudo" type="button" id="spMudo">Entrar em silêncio</button>
+    </div>
+    <p class="sp-dica mono">Melhor com fone de ouvido</p>
+  </div>
+</div>
+
+<header class="topo">
+  <a class="marca" href="#inicio">ECOS</a>
+  <div class="ano" id="ano" aria-live="off"><span>ANO</span> <b id="anoNum">2033</b></div>
+  <button class="som" id="som" type="button" aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="somTxt">Ligar o som</span></button>
+</header>
+
+<nav class="medidor" aria-label="Eras">
+  <a href="#era-0" data-era="era-0"><span>0</span><span class="bar"><i style="width:0%"></i></span></a>
+  <a href="#era-1" data-era="era-1"><span>I</span><span class="bar"><i style="width:10%;background:#b8542a"></i></span></a>
+  <a href="#era-2" data-era="era-2"><span>II</span><span class="bar"><i style="width:0%"></i></span></a>
+  <a href="#era-3" data-era="era-3"><span>III</span><span class="bar"><i style="width:18%"></i></span></a>
+  <a href="#era-4" data-era="era-4"><span>IV</span><span class="bar"><i style="width:6%"></i></span></a>
+  <a href="#era-5" data-era="era-5"><span>V</span><span class="bar"><i style="width:48%"></i></span></a>
+  <a href="#era-6" data-era="era-6"><span>VI</span><span class="bar"><i style="width:100%"></i></span></a>
+</nav>
+
+<div class="noar" id="noar" role="status" aria-live="polite">
+  <div class="mono"><b aria-hidden="true"></b><span id="noarTit">No ar</span></div>
+  <p id="noarTxt"></p>
+  <button class="ouvir" id="noarBtn" type="button" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Ativar o som</button>
+</div>
+
+<main>
+
+<section class="abertura" id="inicio">
+  <canvas data-cena="onda" aria-hidden="true"></canvas>
+  <svg class="selo" viewBox="0 0 88 88" role="img" aria-label="Selo da Cúpula da Prosperidade">
+    <circle cx="44" cy="44" r="42" fill="none" stroke="#e9e7e1" stroke-width="1.5"/>
+    <circle cx="44" cy="44" r="35" fill="none" stroke="#e9e7e1" stroke-width=".75"/>
+    <path d="M22 54 A22 22 0 0 1 66 54" fill="none" stroke="#e9e7e1" stroke-width="2"/>
+    <line x1="18" y1="54" x2="70" y2="54" stroke="#e9e7e1" stroke-width="2"/>
+    <line x1="44" y1="26" x2="44" y2="20" stroke="#e9e7e1" stroke-width="2"/>
+    <line x1="24" y1="60" x2="64" y2="60" stroke="#e9e7e1" stroke-width=".75"/>
+  </svg>
+  <div class="radio mono"><b aria-hidden="true"></b> Rádio da Cúpula · transmissão oficial · Bloco 7 · Ciclo 3</div>
+  <h1>Tudo é dado. <em>Nada é escolhido.</em></h1>
+  <p class="sub">Num futuro em que poucos decidiram o que todos podem saber, a música virou a única coisa que eles não conseguiram calar. Este é o Ecos, o universo da FrontRow Records.</p>
+  <div class="acoes">
+    <button class="botao" type="button" id="comecar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Começar com som</button>
+    <a class="desce" href="#carta">OU ROLE EM SILÊNCIO</a>
+  </div>
+</section>
+
+<section class="sec carta-sec" id="carta">
+  <div class="wrap">
+    <article class="carta surge" aria-label="Carta da Prosperidade">
+      <header>
+        <svg width="64" height="64" viewBox="0 0 88 88" aria-hidden="true">
+          <circle cx="44" cy="44" r="42" fill="none" stroke="#141414" stroke-width="1.5"/>
+          <circle cx="44" cy="44" r="35" fill="none" stroke="#141414" stroke-width=".75"/>
+          <path d="M22 54 A22 22 0 0 1 66 54" fill="none" stroke="#141414" stroke-width="2"/>
+          <line x1="18" y1="54" x2="70" y2="54" stroke="#141414" stroke-width="2"/>
+          <line x1="44" y1="26" x2="44" y2="20" stroke="#141414" stroke-width="2"/>
+          <line x1="24" y1="60" x2="64" y2="60" stroke="#141414" stroke-width=".75"/>
+        </svg>
+        <h2>CARTA DA PROSPERIDADE</h2>
+        <p>Promulgada pela Cúpula da Prosperidade no ano de 2033, para o bem de todos.</p>
+      </header>
+      <div class="lei"><b>LEI I<br>DOS BENS</b><p>Para que nada falte a ninguém, toda terra, todo recurso e toda indústria passam à administração da Cúpula da Prosperidade, que os distribuirá segundo a necessidade comum.</p><span class="par">Na vida real: quem é dono da obra</span></div>
+      <div class="lei"><b>LEI II<br>DA FUNÇÃO</b><p>Todo cidadão tem direito a uma função. A Cúpula designará a cada um o trabalho em que melhor servirá ao bem comum, e garantirá moradia, alimento e segurança a quem a cumprir.</p><span class="par">Na vida real: o contrato</span></div>
+      <div class="lei"><b>LEI III<br>DA CIRCULAÇÃO</b><p>Para a segurança de todos, a passagem entre territórios depende de autorização da Cúpula. Quem circula sem autorização coloca em risco a ordem comum.</p><span class="par">Na vida real: a distribuição</span></div>
+      <div class="lei"><b>LEI IV<br>DO SABER</b><p>O conhecimento que divide, confunde ou incita à desordem passa à guarda da Cúpula. Ficam proibidas a disseminação e a distribuição de conhecimento crítico e tecnológico. A cada cidadão será ensinado tudo o que a sua função exigir.</p><span class="par">Na vida real: o artista que não entende o próprio negócio</span></div>
+      <footer><span>CÚPULA DA PROSPERIDADE</span><span>AFIXAR EM TODOS OS BLOCOS</span></footer>
+    </article>
+    <p class="legenda">A Cúpula nunca fala como vilã. As leis usam palavras como prosperidade, segurança e bem comum, e é por isso que todos aceitam. A Cúpula representa as grandes gravadoras. A Lei IV é a que sustenta tudo.</p>
+  </div>
+</section>
+
+<section class="era" id="era-0" style="--lar:0%" data-ano="2033" data-nome="O Dia Seguinte">
+  <canvas class="cena" data-cena="comunicado" aria-hidden="true"></canvas>
+  <figure class="ref" tabindex="0"><img src="refs/e02-1.jpg" alt="Prédio de governo em concreto"><figcaption>Referência</figcaption></figure>
+  <span class="numeral" aria-hidden="true">0</span>
+  <div class="era-txt surge">
+    <div>
+      <div class="era-num">ERA 0 · 2033 <i></i></div>
+      <h2>O Dia Seguinte</h2>
+    </div>
+    <div class="corpo">
+      <p>O 1% mais rico do mundo funda a <strong>Cúpula da Prosperidade</strong>. No dia seguinte sai a Carta, e todos os governos se curvam.</p>
+      <p>Em menos de um ano, todas as universidades, institutos de tecnologia e escolas de ensino crítico fecham as portas. As luzes se apagam uma a uma. Os livros não são queimados: vão para o <strong>Acervo</strong>, só para a elite.</p>
+    </div>
+  </div>
+</section>
+
+<section class="era" id="era-1" style="--lar:10%" data-ano="2033–2108" data-nome="Os Anos de Fogo">
+  <canvas class="cena" data-cena="brasa" aria-hidden="true"></canvas>
+  <figure class="ref" tabindex="0"><img src="refs/e6-4.jpg" alt="Silhuetas contra fumaça laranja de fogo"><figcaption>Referência</figcaption></figure>
+  <span class="numeral" aria-hidden="true">I</span>
+  <div class="era-txt surge">
+    <div>
+      <div class="era-num">ERA I · 2033 A 2108 <i></i></div>
+      <h2>Os Anos de Fogo</h2>
+    </div>
+    <div class="corpo">
+      <p>Três gerações de guerra. Quem resiste à Cúpula queima, e tudo o que fica fora do controle dela vira <strong>Terra Queimada</strong>.</p>
+      <p>O laranja aparece pela primeira vez, mas ainda é só <span class="brasa">brasa</span>: fogo de quem perdeu.</p>
+    </div>
+  </div>
+</section>
+
+<section class="era" id="era-2" style="--lar:0%" data-ano="2108" data-nome="A Ordem">
+  <canvas class="cena" data-cena="ordem" aria-hidden="true"></canvas>
+  <figure class="ref" tabindex="0"><img src="refs/e02-4.jpg" alt="Prédios residenciais de concreto repetidos"><figcaption>Referência</figcaption></figure>
+  <span class="numeral" aria-hidden="true">II</span>
+  <div class="era-txt surge">
+    <div>
+      <div class="era-num">ERA II · 2108 A ~2185 <i></i></div>
+      <h2>A Ordem</h2>
+    </div>
+    <div class="corpo">
+      <p>A <strong>Cidade 1</strong> é fundada e a guerra acaba. Em volta dela, os <strong>Blocos</strong>: numerados, cada um com sua indústria, seu uniforme, suas sirenes e seus Ciclos de trabalho.</p>
+      <p>Não é miséria. É uma gaiola confortável, como o adiantamento de uma gravadora. Todos se movem no mesmo ritmo. A única voz é a Rádio da Cúpula.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap profecia surge">
+    <div class="mono">Espalhada pela Cúpula quando as últimas resistências morrem</div>
+    <blockquote>Da Nova Ordem nascerá um filho que contra ela se erguerá. Criado sob as sirenes, devolverá ao povo o que lhe foi tirado e o levará para além das muralhas. <span class="veneno">Não lutem antes da hora. Esperem: ele virá.</span></blockquote>
+    <p>O veneno está na última linha. Quem espera um salvador não se levanta sozinho. O povo passa a esperar.</p>
+  </div>
+</section>
+
+<section class="era" id="era-3" style="--lar:18%" data-ano="~2188" data-nome="A Voz de Fora">
+  <canvas class="cena" data-cena="voz" aria-hidden="true"></canvas>
+  <figure class="ref" tabindex="0"><img src="refs/e3-4.jpg" alt="Homem do campo de jaqueta gasta e boina vermelha"><figcaption>Referência</figcaption></figure>
+  <span class="numeral" aria-hidden="true">III</span>
+  <div class="era-txt surge">
+    <div>
+      <div class="era-num">ERA III · ~2188 <i></i></div>
+      <h2>A Voz de Fora</h2>
+    </div>
+    <div class="corpo">
+      <p><strong>Amato</strong> sai de Raiz, uma vila que sobreviveu fora da Ordem, e chega aos Blocos. É o único ponto fora do ritmo. É levado ao Primeiro Ministro e, de passagem, vê o Acervo.</p>
+      <p>Solto e vigiado, ele começa a cantar o que aprendeu em Raiz, e quem ouve sai do compasso. A Cúpula deixa: acha música inofensiva e quer usá-lo de <span class="laranja">isca</span> para chegar à vila.</p>
+      <p>Raiz é queimada. Amato volta, esconde nas letras o caminho até o Acervo e lidera a rebelião. É morto às portas da Cidade 1.</p>
+    </div>
+  </div>
+</section>
+
+<section class="era" id="era-4" style="--lar:6%" data-ano="~2190" data-nome="O Silêncio">
+  <canvas class="cena" data-cena="silencio" aria-hidden="true"></canvas>
+  <figure class="ref" tabindex="0"><img src="refs/e4-2.jpg" alt="Pessoa sentada sob um feixe de luz"><figcaption>Referência</figcaption></figure>
+  <span class="numeral" aria-hidden="true">IV</span>
+  <div class="era-txt surge">
+    <div>
+      <div class="era-num">ERA IV · ~2190 A 2245 <i></i></div>
+      <h2>O Silêncio</h2>
+    </div>
+    <div class="corpo">
+      <p>Vem a <strong>Lei do Silêncio</strong>: só canta quem é registrado e aprovado pela Cúpula. As músicas do Amato viram crime.</p>
+      <p>Quem as canta vai preso. Sem perceber, a Cúpula junta num só lugar todos os que guardam aquelas letras. Lá dentro, <strong>Seu Dito</strong> risca os anos na parede e passa 60 deles ensinando cada música a cada nova leva de presos.</p>
+    </div>
+  </div>
+</section>
+
+<section class="era" id="era-5" style="--lar:48%" data-ano="~2245" data-nome="Os FRRentes">
+  <canvas class="cena" data-cena="muros" aria-hidden="true"></canvas>
+  <figure class="ref" tabindex="0"><img src="refs/e5-2.jpg" alt="Estúdio caseiro com abajures acesos"><figcaption>Referência</figcaption></figure>
+  <span class="numeral" aria-hidden="true">V</span>
+  <div class="era-txt surge">
+    <div>
+      <div class="era-num">ERA V · ~2245 <i></i></div>
+      <h2>Os <span class="laranja">FRR</span>entes</h2>
+    </div>
+    <div class="corpo">
+      <p><strong>Elis</strong> é presa por se colocar na frente de alguém que apanhava. Na prisão, Seu Dito ensina a ela a versão certa das letras, e ela entende o que quase ninguém entendia.</p>
+      <p>Foge e começa a marcar os muros com três letras: <span class="laranja">FRR</span>. Nos Blocos tudo tem código, então os agentes acham que é oficial e não apagam. O povo junta a marca com "os da frente" e nasce o nome.</p>
+      <p>Eles se encontram na <strong>Casa</strong>, onde gravam, ensinam e copiam o conhecimento. Ninguém é dono da música de ninguém.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="personagens">
+  <div class="wrap">
+    <div class="titulo-sec surge">
+      <div class="mono">Quem carrega a história</div>
+      <h2>Dois que se levantaram. Um que nunca envelheceu.</h2>
+    </div>
+    <div class="pessoas">
+      <article class="pessoa lado-frr">
+        <svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><path d="M2 24 C8 24 8 10 14 10 S20 38 26 38 S32 16 38 16 S44 24 46 24" fill="none" stroke="#ff4300" stroke-width="2"/></svg>
+        <div class="mono">Era III · Raiz</div>
+        <h3>Amato</h3>
+        <p>Cantor, filho de Silvano, um dos três chefes de Raiz. Curioso e rebelde, nunca tinha saído da vila. Chega como forasteiro e morre como mártir.</p>
+        <p class="frase">Mataram o cantor. Não conseguiram matar a música.</p>
+      </article>
+      <article class="pessoa lado-frr">
+        <svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" fill="none" stroke="#3a3633"/><text x="24" y="30" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="16" fill="#ff4300" letter-spacing="1">FRR</text><line x1="6" y1="24" x2="42" y2="24" stroke="#0b0b0b" stroke-width="1.5"/></svg>
+        <div class="mono">Eras IV e V · Blocos</div>
+        <h3>Elis</h3>
+        <p>Nasceu nos Blocos. Curiosa, gentil e voraz. Ninguém acredita nela, porque "o escolhido" já morreu, e ela conquista os Blocos um por um, pelos atos.</p>
+        <p class="frase">Ninguém vem. A gente vai.</p>
+      </article>
+      <article class="pessoa lado-cupula">
+        <svg class="sig" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="42" fill="none" stroke="#e9e7e1" stroke-width="2"/><path d="M22 54 A22 22 0 0 1 66 54" fill="none" stroke="#e9e7e1" stroke-width="3"/><line x1="18" y1="54" x2="70" y2="54" stroke="#e9e7e1" stroke-width="3"/><line x1="44" y1="26" x2="44" y2="18" stroke="#e9e7e1" stroke-width="3"/></svg>
+        <div class="mono">As duas épocas · Cidade 1</div>
+        <h3>Octávio Varela</h3>
+        <p>O Primeiro Ministro, rosto da Cúpula. Gentil e calculista: prefere conversar a ameaçar. Tem 40 anos quando interroga o Amato e 100 quando enfrenta a Elis, vivo graças à medicina que a Cúpula esconde do povo.</p>
+        <p class="frase">A prova viva do que é guardar o conhecimento só para si.</p>
+      </article>
+      <article class="pessoa">
+        <svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#e9e7e1" stroke-width="2" stroke-linecap="round"><line x1="8" y1="10" x2="8" y2="38"/><line x1="16" y1="10" x2="16" y2="38"/><line x1="24" y1="10" x2="24" y2="38"/><line x1="32" y1="10" x2="32" y2="38"/><line x1="3" y1="34" x2="38" y2="14"/></g><line x1="42" y1="10" x2="42" y2="38" stroke="#ff4300" stroke-width="2" stroke-linecap="round"/></svg>
+        <div class="mono">A ponte entre as eras</div>
+        <h3>Seu Dito</h3>
+        <p>Lutou ao lado do Amato quando jovem. Preso logo depois, guardou as músicas por 60 anos e virou mentor da Elis. Fica para trás na fuga, todos acham que morreu, e reaparece no final.</p>
+        <p class="frase">O único que viu as duas revoluções.</p>
+      </article>
+      <article class="pessoa">
+        <svg class="sig" viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="24" r="6" fill="#8a8a86"/><circle cx="32" cy="24" r="6" fill="#ff4300"/></svg>
+        <div class="mono">Era III · Blocos</div>
+        <h3>Nico</h3>
+        <p>O primeiro morador dos Blocos a ajudar o Amato. Vai com ele para Raiz, sobrevive ao ataque e fica ao seu lado até a rebelião.</p>
+        <p class="frase">Quem mostrou ao forasteiro como a vida funcionava ali.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="era" id="era-6" style="--lar:100%" data-ano="" data-nome="A Abertura">
+  <canvas class="cena" data-cena="abertura" aria-hidden="true"></canvas>
+  <figure class="ref" tabindex="0"><img src="refs/e6-1.jpg" alt="Multidão contra o sol entre árvores"><figcaption>Referência</figcaption></figure>
+  <span class="numeral" aria-hidden="true">VI</span>
+  <div class="era-txt surge">
+    <div>
+      <div class="era-num">ERA VI · O FINAL <i></i></div>
+      <h2>A Abertura</h2>
+    </div>
+    <div class="corpo">
+      <p>A Cúpula não cai numa batalha. <strong>Cai quando o povo passa a saber.</strong></p>
+      <p>O Amato tentou tomar o poder pela força. A Elis termina o que ele começou de outro jeito: abrindo. A Rádio transmite para todos os Blocos, e cada ponto que ouve acende.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec final">
+  <canvas data-cena="vozes" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="titulo-sec">
+      <div class="mono">Como termina</div>
+      <h2>Ela pega o Acervo, a Rádio e o poder. E abre os três.</h2>
+    </div>
+    <ol class="passos">
+      <li><b>01</b><span><strong>O caminho nas músicas</strong>A Elis decifra nas letras do Amato o caminho até o Acervo.</span></li>
+      <li><b>02</b><span><strong>O Acervo</strong>Lá dentro, os registros da própria Cúpula inventando a profecia.</span></li>
+      <li><b>03</b><span><strong>A Rádio</strong>Uma transmissão para todos os Blocos: a música do Amato, o conhecimento e a verdade. Depois, a Rádio fica aberta para qualquer um cantar.</span></li>
+      <li><b>04</b><span><strong>A sirene</strong>Na sirene seguinte, ninguém vai trabalhar. O povo de Raiz volta da Terra Queimada e alimenta os Blocos, como o Amato planejou.</span></li>
+      <li><b>05</b><span><strong>O Ministro</strong>A medicina escondida é aberta para todos. Ele envelhece como qualquer um. Não é morto: é igualado.</span></li>
+      <li><b>06</b><span><strong>A Elis</strong>Não assume o poder. Vira quem ensina. Seu Dito ouve a música do Amato tocar na Rádio.</span></li>
+    </ol>
+    <p class="ultima">A última cena: num Bloco, uma criança começa cantando uma música do Amato e, no meio, muda para uma música só dela. O eco vira uma voz nova.</p>
+  </div>
+</section>
+
+<section class="frase-final surge">
+  <div class="mono">A profecia, relida</div>
+  <p class="grande">Ninguém vem. O escolhido não nasce: <span>se levanta.</span></p>
+</section>
+
+<section class="sec" id="manifesto">
+  <div class="wrap">
+    <div class="titulo-sec surge">
+      <div class="mono">Manifesto · duas vozes</div>
+      <h2>O que o Ecos diz</h2>
+    </div>
+    <div class="manifesto">
+      <div class="voz frr surge">
+        <div class="mono">A voz da FRR · para fora</div>
+        <p>Acreditamos em três coisas.</p>
+        <p><strong>Talento</strong> abre a porta.<br><strong>Conhecimento</strong> mantém a porta aberta.<br><strong>Autonomia</strong> é não entregar a chave para ninguém.</p>
+        <p>Nenhuma gravadora vai escolher por você. O escolhido não nasce: se levanta.</p>
+        <p class="fecho">Bem-vindo à Casa.</p>
+      </div>
+      <div class="voz frentes surge">
+        <div class="mono">A voz dos FRRentes · vaza de dentro</div>
+        <p>Disseram que alguém viria. Que um dia nasceria o escolhido, e até lá era só trabalhar, obedecer e esperar.</p>
+        <p>A gente esperou. Por duzentos anos.</p>
+        <p>Até que um cantor veio de fora e mostrou que a música carrega o que eles tentam esconder. Mataram o cantor. Não conseguiram matar a música.</p>
+        <p>O que a Cúpula guarda não é ouro. É conhecimento. E quem sabe não precisa pedir licença.</p>
+        <p class="fecho">Nós somos os FRRentes. Ninguém vem. A gente vai.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="espelho" style="background:#0f0f0f">
+  <div class="wrap">
+    <div class="titulo-sec surge">
+      <div class="mono">Tudo no Ecos é a FRR</div>
+      <h2>O universo é um espelho do mercado.</h2>
+    </div>
+    <table class="espelho surge">
+      <thead><tr><th scope="col">No Ecos</th><th scope="col">Na vida real</th></tr></thead>
+      <tbody>
+        <tr><td>A Cúpula da Prosperidade</td><td>As grandes gravadoras</td></tr>
+        <tr><td>As 4 leis</td><td>Posse da obra, contrato, distribuição e falta de informação</td></tr>
+        <tr><td>A Rádio e a Lei do Silêncio</td><td>Só existe a música que passa por eles</td></tr>
+        <tr><td>O Acervo</td><td>Mercado, direitos, distribuição e gestão: o que o artista não aprende</td></tr>
+        <tr><td>Os FRRentes</td><td>Artistas que aprendem e se organizam sem entregar o talento</td></tr>
+        <tr><td>A Casa</td><td>A FRR: estrutura a serviço da comunidade, e não o contrário</td></tr>
+        <tr><td>O escolhido se levanta</td><td>Ninguém vem salvar a carreira do artista: ele constrói</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="negocio">
+  <div class="wrap">
+    <div class="titulo-sec surge">
+      <span class="proposta">Proposta para os sócios</span>
+      <h2>O que o Ecos vira para a FRR</h2>
+      <p>A história está fechada. Agora ela precisa trabalhar para a casa. Uma regra vale para tudo: cada peça escolhe uma era e segue a paleta, os materiais e o vocabulário dela.</p>
+    </div>
+    <div class="usos">
+      <article class="uso surge">
+        <div class="mono">Primeiro capítulo</div>
+        <h3>A Mixtape do Front Camp como Era V</h3>
+        <p>As faixas feitas no camp viram o registro dos primeiros FRRentes. É o primeiro lançamento da própria FRR, e já nasce com universo, visual e história para contar.</p>
+      </article>
+      <article class="uso surge">
+        <div class="mono">Conteúdo</div>
+        <h3>O universo vaza aos poucos</h3>
+        <p>Fragmentos nas redes, sem explicar tudo: a Carta afixada, a profecia, trechos das letras do Amato, registros do Acervo, a marca FRR aparecendo em muros. A voz dos FRRentes fala de dentro.</p>
+      </article>
+      <article class="uso surge">
+        <div class="mono">Lançamentos</div>
+        <h3>Cada projeto mora numa era</h3>
+        <p>Um single sombrio pode morar no Silêncio. Um single de virada, na Abertura. O artista ganha conceito, estética e narrativa prontos, e isso conversa direto com o Pacote FRD.</p>
+      </article>
+      <article class="uso surge">
+        <div class="mono">Eventos</div>
+        <h3>Entrar no Ecos de verdade</h3>
+        <p>A estética vem dos lugares e dos objetos: o crachá de cidadão como ingresso, a sirene abrindo o show, a Rádio tocando entre as apresentações, a Casa como cenário.</p>
+      </article>
+      <article class="uso surge">
+        <div class="mono">Objetos</div>
+        <h3>Peças que as pessoas guardam</h3>
+        <p>A Carta da Prosperidade como pôster, o crachá dos Blocos, o stencil FRR. Viram brinde, merch e material de evento, todos já desenhados na direção visual.</p>
+      </article>
+      <article class="uso surge">
+        <div class="mono">Posicionamento</div>
+        <h3>A FRR contra o modelo das majors</h3>
+        <p>O Ecos explica, sem discurso, o que a FRR defende: o artista precisa de conhecimento para ter autonomia. É a mesma promessa dos nossos serviços, contada como história.</p>
+      </article>
+    </div>
+    <div class="proximos">
+      <h3>Próximos passos</h3>
+      <ol>
+        <li>Os sócios aprovam o Ecos como universo oficial da FRR.</li>
+        <li>Montar o plano de revelação ao público: o que aparece primeiro, em que ordem e por quais canais.</li>
+        <li>Ligar a Mixtape do Front Camp à Era V e definir as primeiras peças.</li>
+        <li>Produzir o kit visual: Carta, crachá e stencil FRR.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="casa">
+  <div class="mono">Ecos · Universo FRR</div>
+  <p class="grande">Bem-vindo à Casa.</p>
+  <div class="assin">FRONTROW RECORDS</div>
+</section>
+
+</main>
+
+<footer class="rodape">
+  <span class="mono">Confidencial · uso interno · v2 · dezembro de 2026</span>
+  <span class="mono">Trilha gerada no próprio aparelho · fotos de referência do Pinterest, não são da FRR</span>
+</footer>
+
+<script>
+(function(){
+'use strict';
+const reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const L = '#ff4300';
+
+// ---------- utilidades ----------
+function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function grade(w, h, passo){ const pts = []; const cols = Math.ceil(w / passo) + 1, rows = Math.ceil(h / passo) + 1; const ox = (w - (cols - 1) * passo) / 2, oy = (h - (rows - 1) * passo) / 2; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) pts.push(ox + i * passo, oy + j * passo); return pts; }
+function mix(a, b, k){ return Math.round(a + (b - a) * k); }
+function cor(k, alpha){ // cinza do concreto → laranja FRR
+  return 'rgba(' + mix(138, 255, k) + ',' + mix(138, 67, k) + ',' + mix(134, 0, k) + ',' + alpha + ')';
+}
+window.__nivel = 0; // volume da voz (0..1), lido pela onda
+
+// ---------- cenas ----------
+const CENAS = {
+  // Abertura: osciloscópio da Rádio
+  onda: {
+    init(s){},
+    draw(c, w, h, t){
+      c.clearRect(0, 0, w, h);
+      const y0 = h * 0.82, n = window.__nivel;
+      for (let k = 0; k < 3; k++) {
+        c.beginPath();
+        for (let x = 0; x <= w; x += 4) {
+          const f = x / w;
+          const env = Math.sin(Math.PI * f);
+          const a = (4 + n * 70) * env * (1 - k * 0.3);
+          const y = y0 + a * Math.sin(f * 40 + t * (3 + k)) * Math.sin(f * 7 - t * 1.3 + k) + (Math.random() - .5) * (1 + n * 6) * env;
+          x ? c.lineTo(x, y) : c.moveTo(x, y);
+        }
+        c.strokeStyle = k === 0 ? (n > 0.02 ? 'rgba(255,67,0,.75)' : 'rgba(233,231,225,.28)') : 'rgba(233,231,225,' + (0.08 - k * 0.02) + ')';
+        c.lineWidth = k === 0 ? 1.2 : 1;
+        c.stroke();
+      }
+      // linhas de varredura
+      c.fillStyle = 'rgba(255,255,255,.018)';
+      for (let y = (t * 30) % 4; y < h; y += 4) c.fillRect(0, y, w, 1);
+    }
+  },
+
+  // Era 0: as janelas das escolas se apagam uma a uma
+  comunicado: {
+    init(s, w, h){
+      const r = rng(7), ww = w < 600 ? 14 : 20, hh = w < 600 ? 9 : 12, gx = 10, gy = 14;
+      s.jan = [];
+      const cols = Math.floor((w + gx) / (ww + gx)), rows = Math.floor((h + gy) / (hh + gy));
+      const ox = (w - cols * (ww + gx) + gx) / 2, oy = (h - rows * (hh + gy) + gy) / 2;
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) s.jan.push([ox + i * (ww + gx), oy + j * (hh + gy), 3 + r() * 22, r()]);
+      s.ww = ww; s.hh = hh;
+    },
+    draw(c, w, h, t, s){
+      c.fillStyle = '#0b0b0b'; c.fillRect(0, 0, w, h);
+      const ciclo = t % 30;
+      for (const [x, y, off, r] of s.jan) {
+        let a;
+        if (ciclo < off) a = 0.16 + r * 0.16;
+        else if (ciclo < off + 0.6) a = (Math.sin(ciclo * 60 + r * 9) > 0 ? 0.42 : 0.04); // pisca antes de apagar
+        else a = 0.035;
+        if (ciclo > 27) a = Math.max(a, (ciclo - 27) / 3 * (0.16 + r * 0.16));
+        c.fillStyle = 'rgba(233,231,225,' + a + ')';
+        c.fillRect(x, y, s.ww, s.hh);
+      }
+      // faixa de TV passando
+      const by = ((t * 60) % (h + 200)) - 100;
+      const g = c.createLinearGradient(0, by - 60, 0, by + 60);
+      g.addColorStop(0, 'rgba(233,231,225,0)'); g.addColorStop(.5, 'rgba(233,231,225,.05)'); g.addColorStop(1, 'rgba(233,231,225,0)');
+      c.fillStyle = g; c.fillRect(0, by - 60, w, 120);
+    }
+  },
+
+  // Era I: brasa subindo na fumaça
+  brasa: {
+    init(s, w, h){
+      const r = rng(11), n = Math.round(w * h / 3800);
+      s.p = []; for (let i = 0; i < n; i++) s.p.push([r() * w, r() * h, 22 + r() * 60, 1 + r() * 2.6, r() * 6.28, r()]);
+      s.f = []; for (let i = 0; i < 6; i++) s.f.push([r() * w, h * (0.4 + r() * 0.7), 200 + r() * 320, r() * 6.28]);
+    },
+    draw(c, w, h, t, s){
+      c.fillStyle = '#0b0b0b'; c.fillRect(0, 0, w, h);
+      const pulso = 0.75 + 0.25 * Math.sin(t * 0.8);
+      const g = c.createLinearGradient(0, h, 0, h * 0.35);
+      g.addColorStop(0, 'rgba(184,84,42,' + 0.32 * pulso + ')'); g.addColorStop(1, 'rgba(184,84,42,0)');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (const [x, y, rr, ph] of s.f) {
+        const fx = x + Math.sin(t * 0.07 + ph) * 120, fy = y - (t * 8) % 200;
+        const rg = c.createRadialGradient(fx, fy, 0, fx, fy, rr);
+        rg.addColorStop(0, 'rgba(70,62,58,.3)'); rg.addColorStop(1, 'rgba(70,62,58,0)');
+        c.fillStyle = rg; c.fillRect(fx - rr, fy - rr, rr * 2, rr * 2);
+      }
+      for (const [x, y, v, sz, ph, r] of s.p) {
+        const yy = ((y - t * v) % (h + 40) + h + 40) % (h + 40) - 20;
+        const xx = x + Math.sin(t * 0.9 + ph) * 18;
+        const vida = yy / h;
+        const fl = 0.5 + 0.5 * Math.sin(t * 9 + ph * 3);
+        const a = (0.3 + 0.7 * Math.max(0, Math.min(1, vida))) * (0.45 + 0.55 * fl);
+        const rgb = r > 0.7 ? '255,120,40' : r > 0.35 ? '224,119,63' : '184,84,42';
+        if (r > 0.75) { c.fillStyle = 'rgba(' + rgb + ',' + a * 0.14 + ')'; c.fillRect(xx - sz * 2, yy - sz * 2, sz * 5, sz * 5); }
+        c.fillStyle = 'rgba(' + rgb + ',' + a + ')';
+        c.fillRect(xx, yy, sz, sz);
+      }
+    }
+  },
+
+  // Era II: a grade perfeita, todos no mesmo ritmo, e a sirene varrendo
+  ordem: {
+    init(s, w, h){
+      s.passo = w < 600 ? 20 : 26; s.pts = grade(w, h, s.passo);
+      const r = rng(3); s.rot = [];
+      for (let i = 0; i < 7; i++) s.rot.push([r() * w * 0.9, r() * h * 0.8 + 40, 'BLOCO ' + String(2 + Math.floor(r() * 20)).padStart(2, '0') + ' · CICLO ' + (1 + Math.floor(r() * 3))]);
+    },
+    draw(c, w, h, t, s){
+      c.fillStyle = '#0b0b0b'; c.fillRect(0, 0, w, h);
+      const base = 0.2 + 0.08 * Math.sin(t * 1.4);
+      const sy = ((t % 8) / 8) * (h + 300) - 150;
+      const lado = s.passo * 0.26;
+      for (let i = 0; i < s.pts.length; i += 2) {
+        const x = s.pts[i], y = s.pts[i + 1];
+        const d = Math.abs(y - sy), b = d < 90 ? (1 - d / 90) * 0.55 : 0;
+        c.fillStyle = 'rgba(233,231,225,' + (base + b) + ')';
+        c.fillRect(x - lado / 2, y - lado / 2, lado, lado);
+      }
+      c.fillStyle = 'rgba(233,231,225,.25)'; c.fillRect(0, sy, w, 1);
+      c.font = '500 10px "IBM Plex Mono", monospace'; c.fillStyle = 'rgba(138,138,134,.55)';
+      for (const [x, y, txt] of s.rot) c.fillText(txt, x, y);
+    }
+  },
+
+  // Era III: um ponto laranja fora do compasso; a voz dele tira os outros do ritmo
+  voz: {
+    init(s, w, h){ s.passo = w < 600 ? 20 : 24; s.pts = grade(w, h, s.passo); },
+    pos(t, w, h){ return [w * (0.5 + 0.3 * Math.sin(t * 0.21) + 0.08 * Math.sin(t * 0.67)), h * (0.42 + 0.22 * Math.sin(t * 0.29 + 1) + 0.06 * Math.sin(t * 0.83))]; },
+    draw(c, w, h, t, s){
+      c.fillStyle = '#0b0b0b'; c.fillRect(0, 0, w, h);
+      const P = 1.7, VEL = 150, VIDA = 4.2, an = [];
+      for (let k = 0; k < 3; k++) { const t0 = Math.floor(t / P) * P - k * P; if (t0 < 0) continue; const [cx, cy] = this.pos(t0, w, h); an.push([cx, cy, (t - t0) * VEL, (t - t0) / VIDA]); }
+      const marcha = Math.sin(t * 1.6) * 2.2;
+      for (let i = 0; i < s.pts.length; i += 2) {
+        let x = s.pts[i] + marcha, y = s.pts[i + 1], inf = 0, dx = 0, dy = 0;
+        for (const [cx, cy, r, idade] of an) {
+          if (idade >= 1) continue;
+          const vx = x - cx, vy = y - cy, d = Math.hypot(vx, vy) || 1, q = (d - r) / 22;
+          if (q > -3 && q < 3) { const e = Math.exp(-q * q) * (1 - idade); inf += e; dx += vx / d * e * 7; dy += vy / d * e * 7; }
+        }
+        inf = Math.min(1, inf);
+        const sz = 1.6 + inf * 1.6;
+        c.fillStyle = cor(inf * 0.85, 0.32 + inf * 0.6);
+        c.fillRect(x + dx - sz / 2, y + dy - sz / 2, sz, sz);
+      }
+      for (const [cx, cy, r, idade] of an) { if (idade >= 1) continue; c.beginPath(); c.arc(cx, cy, r, 0, 6.283); c.strokeStyle = 'rgba(255,67,0,' + 0.28 * (1 - idade) + ')'; c.lineWidth = 1; c.stroke(); }
+      const [ax, ay] = this.pos(t, w, h);
+      const rg = c.createRadialGradient(ax, ay, 0, ax, ay, 46); rg.addColorStop(0, 'rgba(255,67,0,.45)'); rg.addColorStop(1, 'rgba(255,67,0,0)');
+      c.fillStyle = rg; c.fillRect(ax - 46, ay - 46, 92, 92);
+      c.beginPath(); c.arc(ax, ay, 5, 0, 6.283); c.fillStyle = L; c.fill();
+    }
+  },
+
+  // Era IV: uma lâmpada só e os anos riscados na parede
+  silencio: {
+    init(s, w, h){ const r = rng(5); s.j = []; for (let i = 0; i < 400; i++) s.j.push((r() - .5) * 3); },
+    draw(c, w, h, t, s){
+      c.fillStyle = '#070707'; c.fillRect(0, 0, w, h);
+      const bx = w < 820 ? w * 0.5 : w * 0.58, by = h * 0.14;
+      let f = 0.82 + 0.1 * Math.sin(t * 13) * Math.sin(t * 3.1);
+      if ((t % 7.3) > 7.0) f *= 0.25;
+      const rg = c.createRadialGradient(bx, by, 0, bx, by, Math.max(w, h) * 0.75);
+      rg.addColorStop(0, 'rgba(255,190,130,' + 0.16 * f + ')'); rg.addColorStop(.35, 'rgba(255,190,130,' + 0.05 * f + ')'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = rg; c.fillRect(0, 0, w, h);
+      c.strokeStyle = 'rgba(233,231,225,.18)'; c.lineWidth = 1; c.beginPath(); c.moveTo(bx, 0); c.lineTo(bx, by - 8); c.stroke();
+      c.beginPath(); c.arc(bx, by, 6, 0, 6.283); c.fillStyle = 'rgba(255,170,100,' + f + ')'; c.fill();
+      const g2 = c.createRadialGradient(bx, by, 0, bx, by, 24); g2.addColorStop(0, 'rgba(255,67,0,' + 0.5 * f + ')'); g2.addColorStop(1, 'rgba(255,67,0,0)');
+      c.fillStyle = g2; c.fillRect(bx - 24, by - 24, 48, 48);
+      // anos riscados: 60 grupos de 5
+      const esc = Math.min(1.25, w / 1000), gw = 34 * esc, gh = 34 * esc, porLinha = w < 820 ? 10 : 12;
+      const x0 = w < 820 ? (w - porLinha * gw) / 2 : w * 0.07, y0 = h * 0.16;
+      const total = 60 * 5, prog = Math.min(total, Math.floor(((t % 46) / 40) * total));
+      c.strokeStyle = 'rgba(233,231,225,.42)'; c.lineWidth = 1.6; c.lineCap = 'round';
+      for (let k = 0; k < prog; k++) {
+        const g = Math.floor(k / 5), m = k % 5, gx = x0 + (g % porLinha) * gw, gy = y0 + Math.floor(g / porLinha) * (gh + 10 * esc);
+        const j = s.j[k % 400];
+        c.beginPath();
+        if (m < 4) { const lx = gx + m * 5 * esc; c.moveTo(lx + j, gy); c.lineTo(lx - j, gy + gh * 0.8); }
+        else { c.moveTo(gx - 3 * esc, gy + gh * 0.7); c.lineTo(gx + 19 * esc, gy + gh * 0.1); }
+        c.stroke();
+      }
+    }
+  },
+
+  // Era V: a marca FRR aparece nos muros, painel por painel
+  muros: {
+    init(s, w, h){
+      const pw = w < 600 ? 120 : 190, ph = w < 600 ? 84 : 120, gap = 6, r = rng(21);
+      s.pn = []; const cols = Math.ceil(w / (pw + gap)) + 1, rows = Math.ceil(h / (ph + gap)) + 1;
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) s.pn.push([i * (pw + gap) - (j % 2) * pw / 2, j * (ph + gap)]);
+      s.pw = pw; s.ph = ph;
+      // textura de concreto num canvas à parte
+      const tx = document.createElement('canvas'); tx.width = pw; tx.height = ph; const k = tx.getContext('2d');
+      k.fillStyle = '#171615'; k.fillRect(0, 0, pw, ph);
+      for (let i = 0; i < pw * ph / 6; i++) { const v = 20 + r() * 30; k.fillStyle = 'rgba(' + v + ',' + v + ',' + (v - 2) + ',' + (0.3 + r() * 0.4) + ')'; k.fillRect(r() * pw, r() * ph, 1, 1); }
+      s.tx = tx;
+      const ordem = s.pn.map((_, i) => i); for (let i = ordem.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ordem[i], ordem[j]] = [ordem[j], ordem[i]]; }
+      s.ordem = ordem;
+      s.sp = []; for (let i = 0; i < 70; i++) s.sp.push([(r() - .5) * 1.5, (r() - .5) * 1.1, r() * 2 + .5]);
+      s.rot = s.pn.map(() => (r() - .5) * 0.08);
+    },
+    draw(c, w, h, t, s){
+      c.fillStyle = '#0b0b0b'; c.fillRect(0, 0, w, h);
+      for (const [x, y] of s.pn) c.drawImage(s.tx, x, y);
+      const ciclo = t % 34, n = Math.min(s.ordem.length, 26), fs = s.ph * 0.36;
+      const apaga = ciclo > 31 ? 1 - (ciclo - 31) / 3 : 1;
+      c.font = '800 ' + fs + 'px Archivo, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (let i = 0; i < n; i++) {
+        const idade = ciclo - i * 1.1; if (idade <= 0) break;
+        const [x, y] = s.pn[s.ordem[i]], cx = x + s.pw / 2, cy = y + s.ph / 2, p = Math.min(1, idade / 0.8) * apaga * (w < 760 ? 0.55 : 1);
+        c.save(); c.translate(cx, cy); c.rotate(s.rot[s.ordem[i]]);
+        for (const [sx, sy, sz] of s.sp) { c.fillStyle = 'rgba(255,67,0,' + 0.35 * p + ')'; c.fillRect(sx * s.pw * 0.5, sy * s.ph * 0.6, sz, sz); }
+        c.fillStyle = 'rgba(255,67,0,' + 0.92 * p + ')'; c.fillText('FRR', 0, 2);
+        c.fillStyle = '#171615'; c.fillRect(-fs * 1.1, 0, fs * 2.2, Math.max(1.5, fs * 0.05)); // ponte do stencil
+        c.restore();
+      }
+      c.textAlign = 'start'; c.textBaseline = 'alphabetic';
+    }
+  },
+
+  // Era VI: a Rádio transmite e cada ponto que ouve acende
+  abertura: {
+    init(s, w, h){ s.passo = w < 600 ? 20 : 24; s.pts = grade(w, h, s.passo); },
+    draw(c, w, h, t, s){
+      const ciclo = t % 18, tx = w * 0.5, ty = h * (w < 820 ? 0.4 : 0.56), VEL = Math.max(w, h) / 9;
+      const frente = ciclo * VEL, fim = ciclo > 15.5 ? (ciclo - 15.5) / 2.5 : 0;
+      const prog = Math.min(1, frente / Math.hypot(w / 2, h));
+      c.fillStyle = '#0b0b0b'; c.fillRect(0, 0, w, h);
+      const g = c.createLinearGradient(0, h, 0, 0);
+      g.addColorStop(0, 'rgba(255,67,0,' + (0.42 * prog * (1 - fim)) + ')'); g.addColorStop(.7, 'rgba(255,67,0,' + (0.08 * prog * (1 - fim)) + ')'); g.addColorStop(1, 'rgba(255,67,0,0)');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < s.pts.length; i += 2) {
+        const x = s.pts[i], y = s.pts[i + 1], d = Math.hypot(x - tx, y - ty);
+        let k = Math.max(0, Math.min(1, (frente - d) / 80)) * (1 - fim);
+        const onda = Math.exp(-Math.pow((((frente - d) % 140) + 140) % 140 / 18, 2)) * k * 0.6;
+        const sz = 1.6 + k * 1.4 + onda * 2;
+        c.fillStyle = cor(k, 0.3 + k * 0.6);
+        c.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+      }
+      for (let k = 0; k < 4; k++) {
+        const r = ((t * VEL * 0.6) + k * 140) % (Math.max(w, h) * 1.1);
+        c.beginPath(); c.arc(tx, ty - 50, r, 0, 2 * Math.PI); c.strokeStyle = 'rgba(255,67,0,' + 0.25 * (1 - r / (Math.max(w, h) * 1.1)) + ')'; c.lineWidth = 1; c.stroke();
+      }
+      // a antena
+      c.strokeStyle = 'rgba(233,231,225,.7)'; c.lineWidth = 1.2; c.beginPath();
+      c.moveTo(tx - 22, ty + 40); c.lineTo(tx, ty - 46); c.lineTo(tx + 22, ty + 40);
+      c.moveTo(tx - 15, ty - 12); c.lineTo(tx + 15, ty - 12); c.moveTo(tx - 9, ty - 28); c.lineTo(tx + 9, ty - 28); c.stroke();
+      c.beginPath(); c.arc(tx, ty - 50, 3.5, 0, 6.283); c.fillStyle = (t % 1.2) < 0.6 ? L : 'rgba(255,67,0,.3)'; c.fill();
+    }
+  },
+
+  // Final: pontos claros subindo no laranja (muitas vozes)
+  vozes: {
+    init(s, w, h){ const r = rng(9); s.p = []; for (let i = 0; i < Math.round(w * h / 9000); i++) s.p.push([r() * w, r() * h, 10 + r() * 30, r() * 6.28, 1 + r() * 2]); },
+    draw(c, w, h, t, s){
+      c.clearRect(0, 0, w, h);
+      for (const [x, y, v, ph, sz] of s.p) {
+        const yy = ((y - t * v) % h + h) % h, xx = x + Math.sin(t * 0.7 + ph) * 12;
+        c.fillStyle = 'rgba(20,6,0,' + (0.18 + 0.14 * Math.sin(t * 2 + ph)) + ')';
+        c.fillRect(xx, yy, sz, sz);
+      }
+    }
+  }
+};
+
+// ---------- motor das cenas ----------
+const telas = [];
+const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+document.querySelectorAll('canvas[data-cena]').forEach(cv => {
+  const cena = CENAS[cv.dataset.cena]; if (!cena) return;
+  const item = { cv, c: cv.getContext('2d'), cena, s: {}, w: 0, h: 0, vis: false, pronto: false };
+  telas.push(item);
+});
+function medir(it){
+  const r = it.cv.getBoundingClientRect(); const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  if (w === it.w && h === it.h) return;
+  it.w = w; it.h = h; it.cv.width = Math.round(w * dpr); it.cv.height = Math.round(h * dpr);
+  it.c.setTransform(dpr, 0, 0, dpr, 0, 0); it.s = {}; it.cena.init(it.s, w, h); it.pronto = true;
+  if (reduz) it.cena.draw(it.c, w, h, 9, it.s);
+}
+const ro = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => { const it = telas.find(x => x.cv === e.target); if (it) medir(it); })) : null;
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const it = telas.find(x => x.cv === e.target); if (it) { it.vis = e.isIntersecting; if (it.vis) medir(it); } }), { rootMargin: '120px 0px' }) : null;
+telas.forEach(it => { if (ro) ro.observe(it.cv); if (io) io.observe(it.cv); else it.vis = true; medir(it); if (!reduz) it.cena.draw(it.c, it.w, it.h, 6, it.s); });
+const t0 = performance.now();
+function quadro(now){
+  const t = (now - t0) / 1000 + 6;
+  for (const it of telas) if (it.vis && it.pronto) it.cena.draw(it.c, it.w, it.h, t, it.s);
+  requestAnimationFrame(quadro);
+}
+if (!reduz) requestAnimationFrame(quadro);
+
+// ---------- era atual, ano e medidor ----------
+const eras = Array.from(document.querySelectorAll('.era'));
+const links = document.querySelectorAll('.medidor a');
+const anoBox = document.getElementById('ano'), anoNum = document.getElementById('anoNum');
+let eraAtual = null, pend = false, trocaTimer = null;
+function eraNoMeio(){ const m = innerHeight / 2; for (const s of eras) { const r = s.getBoundingClientRect(); if (r.top <= m && r.bottom >= m) return s; } return null; }
+function atualizar(){
+  pend = false;
+  const s = eraNoMeio(), id = s ? s.id : null;
+  links.forEach(a => a.classList.toggle('on', a.dataset.era === id));
+  if (id === eraAtual) return;
+  eraAtual = id;
+  if (s) { anoNum.textContent = s.dataset.ano || s.dataset.nome.toUpperCase(); anoBox.firstElementChild.style.display = s.dataset.ano ? '' : 'none'; anoBox.classList.add('on'); }
+  else anoBox.classList.remove('on');
+  clearTimeout(trocaTimer);
+  trocaTimer = setTimeout(() => radio.entrouNaEra(eraAtual), 700);
+}
+addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(atualizar); } }, { passive: true });
+atualizar();
+
+// ---------- a trilha sonora (gerada no próprio aparelho, sem arquivos) ----------
+// Um relógio único a 84 BPM. Cada era é uma "mixagem": define quais instrumentos tocam,
+// os acordes e a intensidade. Na troca de era tudo se mistura em ~3 s.
+const trilha = (function(){
+  const BPM = 84, PASSO = 60 / BPM / 4; // semicolcheia
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  // acordes em MIDI (cada acorde dura 2 compassos)
+  const ERAS = {
+    inicio:  { nome: 'A Cúpula',          clima: 'Órgão frio. Chiado de rádio.',            prog: [[38, 45, 50, 53]],                         mix: { drone: .5, pad: .35, chiado: .35 } },
+    'era-0': { nome: 'O Dia Seguinte',    clima: 'O relógio da Carta. As luzes se apagam.', prog: [[38, 45, 52, 53], [38, 45, 50, 55]],       mix: { drone: .45, pad: .4, tique: .5, chiado: .15 }, brilho: 1400 },
+    'era-1': { nome: 'Os Anos de Fogo',   clima: 'Tambores de guerra e brasa.',             prog: [[38, 39, 45, 50], [37, 38, 45, 51]],       mix: { drone: .55, rumor: .6, brasa: .5, tambor: .8, pad: .25 }, brilho: 700 },
+    'era-2': { nome: 'A Ordem',           clima: 'Todos no mesmo compasso. A sirene.',      prog: [[36, 43, 48, 55]],                         mix: { drone: .35, pad: .3, maquina: .7, sirene: .45, grave: .35 }, brilho: 1100 },
+    'era-3': { nome: 'A Voz de Fora',     clima: 'Um violão fora do compasso.',             prog: [[38, 50, 53, 57], [34, 50, 53, 58], [41, 53, 57, 60], [36, 52, 55, 60]], mix: { pad: .4, violao: .85, maquina: .18, grave: .35 }, violao: .75, brilho: 2200 },
+    'era-4': { nome: 'O Silêncio',        clima: 'Uma lâmpada. Uma lembrança da música.',   prog: [[38, 45, 50]],                             mix: { drone: .4, zumbido: .3, gota: .5, violao: .35 }, violao: .14, filtroViolao: 700, brilho: 500 },
+    'era-5': { nome: 'Os FRRentes',       clima: 'A Casa: o beat começa.',                  prog: [[38, 50, 53, 57], [34, 50, 53, 58], [43, 50, 55, 58], [45, 49, 52, 57]], mix: { pad: .35, batida: .85, grave: .7, violao: .5, chiado: .08 }, violao: .4, brilho: 1800 },
+    'era-6': { nome: 'A Abertura',        clima: 'A Rádio aberta. Tudo acende.',            prog: [[41, 53, 57, 60], [36, 52, 55, 60], [38, 53, 57, 62], [34, 53, 58, 62]], mix: { pad: .55, batida: .75, grave: .65, violao: .8, brilho: .45 }, violao: .8, abertos: true, brilho: 3200 }
+  };
+  let ctx = null, master, verbIn, ligado = false, eraKey = 'inicio', prox = 0, passo = 0, timer = null;
+  const camadas = {};
+  const cacheCorda = {};
+
+  function criar(){
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+    master.connect(comp); comp.connect(ctx.destination);
+    // reverb gerado
+    const conv = ctx.createConvolver(), len = ctx.sampleRate * 3.2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    conv.buffer = ir; verbIn = ctx.createGain(); verbIn.gain.value = 0.32; verbIn.connect(conv); const vg = ctx.createGain(); vg.gain.value = 0.9; conv.connect(vg); vg.connect(master);
+    ['drone', 'pad', 'chiado', 'tique', 'rumor', 'brasa', 'tambor', 'maquina', 'sirene', 'grave', 'violao', 'zumbido', 'gota', 'batida', 'brilho'].forEach(n => {
+      const g = ctx.createGain(); g.gain.value = 0; g.connect(master); g.connect(verbIn); camadas[n] = g;
+    });
+    montarContinuos();
+    return true;
+  }
+  function ruidoBuf(seg, tipo){
+    const len = Math.floor(ctx.sampleRate * seg), b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0); let u = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (tipo === 'marrom') { u = (u + 0.02 * w) / 1.02; d[i] = u * 3.5; } else d[i] = w; }
+    return b;
+  }
+  let droneOsc = [], padOsc = [], padFiltro, brilhoOsc = [];
+  function montarContinuos(){
+    // drone: 3 osciladores graves
+    for (let i = 0; i < 3; i++) { const o = ctx.createOscillator(); o.type = i ? 'triangle' : 'sine'; const g = ctx.createGain(); g.gain.value = i ? 0.12 : 0.35; o.connect(g); g.connect(camadas.drone); o.start(); droneOsc.push(o); }
+    // pad: serras desafinadas num filtro
+    padFiltro = ctx.createBiquadFilter(); padFiltro.type = 'lowpass'; padFiltro.frequency.value = 1200; padFiltro.Q.value = 0.4; padFiltro.connect(camadas.pad);
+    for (let i = 0; i < 8; i++) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.detune.value = (i % 2 ? 7 : -7); const g = ctx.createGain(); g.gain.value = 0.035; o.connect(g); g.connect(padFiltro); o.start(); padOsc.push(o); }
+    // brilho: sinos altos suaves (Abertura)
+    for (let i = 0; i < 3; i++) { const o = ctx.createOscillator(); o.type = 'sine'; const g = ctx.createGain(); g.gain.value = 0.05; const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.15 + i * 0.07; lg.gain.value = 0.04; lfo.connect(lg); lg.connect(g.gain); lfo.start(); o.connect(g); g.connect(camadas.brilho); o.start(); brilhoOsc.push(o); }
+    // chiado de rádio
+    const ch = ctx.createBufferSource(); ch.buffer = ruidoBuf(3, 'marrom'); ch.loop = true; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.6; const cg = ctx.createGain(); cg.gain.value = 0.5; ch.connect(bp); bp.connect(cg); cg.connect(camadas.chiado); ch.start();
+    // rumor de guerra
+    const ru = ctx.createBufferSource(); ru.buffer = ruidoBuf(4, 'marrom'); ru.loop = true; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180; const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 90; lfo.connect(lg); lg.connect(lp.frequency); lfo.start(); const rg = ctx.createGain(); rg.gain.value = 1.4; ru.connect(lp); lp.connect(rg); rg.connect(camadas.rumor); ru.start();
+    // zumbido da lâmpada
+    const z = ctx.createOscillator(); z.type = 'sawtooth'; z.frequency.value = 60; const zl = ctx.createBiquadFilter(); zl.type = 'lowpass'; zl.frequency.value = 240; const zg = ctx.createGain(); zg.gain.value = 0.12; z.connect(zl); zl.connect(zg); zg.connect(camadas.zumbido); z.start();
+    aplicarAcorde(0, ctx.currentTime, 0.01);
+  }
+  function acordeAtual(){ const e = ERAS[eraKey], i = Math.floor(passo / 32) % e.prog.length; return e.prog[i]; }
+  function aplicarAcorde(i, t, glide){
+    const e = ERAS[eraKey], ac = e.prog[i % e.prog.length];
+    droneOsc.forEach((o, k) => o.frequency.setTargetAtTime(mtof(ac[0] + (k === 2 ? 7 : k === 1 ? 12 : 0)), t, glide));
+    padOsc.forEach((o, k) => o.frequency.setTargetAtTime(mtof(ac[(k >> 1) % ac.length] + 12), t, glide));
+    brilhoOsc.forEach((o, k) => o.frequency.setTargetAtTime(mtof(ac[(k + 1) % ac.length] + 36), t, glide));
+  }
+  // ---- instrumentos de batida ----
+  function env(g, t, a, peak, dec){ g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
+  function bumbo(t, dest, forte){ const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(forte ? 120 : 140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); env(g, t, 0.004, forte ? 1 : 0.85, forte ? 0.7 : 0.38); o.connect(g); g.connect(dest); o.start(t); o.stop(t + 1); }
+  let bufRuido = null;
+  function ruidoCurto(t, dest, f, q, dur, vol, tipo){ bufRuido = bufRuido || ruidoBuf(1, 'branco'); const s = ctx.createBufferSource(); s.buffer = bufRuido; const fl = ctx.createBiquadFilter(); fl.type = tipo || 'bandpass'; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); env(g, t, 0.002, vol, dur); s.connect(fl); fl.connect(g); g.connect(dest); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05); }
+  function corda(t, midi, dest, vol, filtro){
+    const f = mtof(midi), chave = midi;
+    if (!cacheCorda[chave]) { // Karplus-Strong
+      const sr = ctx.sampleRate, n = Math.round(sr / f), len = Math.floor(sr * 2.2), b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0), lin = new Float32Array(n);
+      for (let i = 0; i < n; i++) lin[i] = Math.random() * 2 - 1;
+      let p = 0; for (let i = 0; i < len; i++) { const a = lin[p], bb = lin[(p + 1) % n]; d[i] = a; lin[p] = 0.996 * 0.5 * (a + bb); p = (p + 1) % n; }
+      cacheCorda[chave] = b;
+    }
+    const s = ctx.createBufferSource(); s.buffer = cacheCorda[chave]; const g = ctx.createGain(); g.gain.value = vol;
+    if (filtro) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = filtro; s.connect(lp); lp.connect(g); } else s.connect(g);
+    g.connect(dest); s.start(t); s.stop(t + 2.2);
+  }
+  // ---- o sequenciador ----
+  function tocarPasso(t, p){
+    const e = ERAS[eraKey], m = e.mix, s16 = p % 16, compasso = Math.floor(p / 16);
+    if (p % 32 === 0) aplicarAcorde(Math.floor(p / 32), t, 0.6);
+    if (padFiltro) padFiltro.frequency.setTargetAtTime(e.brilho || 1200, t, 1.5);
+    const ac = acordeAtual();
+    if (m.tique && s16 % 4 === 0) ruidoCurto(t, camadas.tique, s16 === 0 ? 3200 : 2400, 12, 0.03, 0.6);
+    if (m.tique && s16 === 0 && compasso % 2 === 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = 1760; env(g, t + PASSO * 2, 0.002, 0.05, 0.05); o.connect(g); g.connect(camadas.tique); o.start(t + PASSO * 2); o.stop(t + PASSO * 2 + 0.1); }
+    if (m.tambor && (s16 === 0 || (s16 === 10 && compasso % 2 === 1))) bumbo(t, camadas.tambor, true);
+    if (m.tambor && s16 === 8 && compasso % 2 === 0) ruidoCurto(t, camadas.tambor, 180, 1, 0.5, 0.5, 'lowpass');
+    if (m.brasa && Math.random() < 0.22) ruidoCurto(t + Math.random() * PASSO, camadas.brasa, 2500 + Math.random() * 3000, 3, 0.015, 0.25 + Math.random() * 0.4);
+    if (m.maquina && s16 % 4 === 0) { ruidoCurto(t, camadas.maquina, 900, 18, 0.09, 0.7); const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = mtof(ac[0] + 24); env(g, t, 0.002, 0.08, 0.08); o.connect(g); g.connect(camadas.maquina); o.start(t); o.stop(t + 0.15); }
+    if (m.sirene && p % 128 === 0) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(380, t); o.frequency.linearRampToValueAtTime(600, t + 2.2); o.frequency.linearRampToValueAtTime(380, t + 4.4); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.18, t + 0.8); g.gain.linearRampToValueAtTime(0, t + 4.6); o.connect(g); g.connect(camadas.sirene); o.start(t); o.stop(t + 4.8); }
+    if (m.gota && Math.random() < 0.035) corda(t, 84 + Math.floor(Math.random() * 6), camadas.gota, 0.25, 3000);
+    if (m.violao) {
+      const dens = e.violao || 0.5, padrao = [0, 2, 1, 3, 2, 1, 3, 2];
+      if (s16 % 2 === 0 && Math.random() < dens) { const nota = ac[1 + padrao[(s16 / 2) % 8] % (ac.length - 1)] + (s16 >= 8 ? 12 : 0); corda(t + (Math.random() - .5) * 0.02, nota, camadas.violao, 0.55, e.filtroViolao); }
+      if (s16 === 0 && dens > 0.3) corda(t, ac[0] + 12, camadas.violao, 0.5, e.filtroViolao);
+    }
+    if (m.grave && (s16 === 0 || s16 === 7 || s16 === 10)) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = mtof(ac[0] - (ac[0] > 45 ? 12 : 0)); env(g, t, 0.01, 0.55, s16 === 0 ? 0.9 : 0.4); o.connect(g); g.connect(camadas.grave); o.start(t); o.stop(t + 1.2); }
+    if (m.batida) {
+      const sw = (s16 % 2 === 1) ? PASSO * 0.18 : 0;
+      if (s16 === 0 || s16 === 7 || s16 === 10) bumbo(t, camadas.batida, false);
+      if (s16 === 4 || s16 === 12) { ruidoCurto(t, camadas.batida, 1800, 0.8, 0.18, 0.75); ruidoCurto(t, camadas.batida, 220, 1, 0.08, 0.5, 'lowpass'); }
+      if (s16 % 2 === 0 || Math.random() < 0.25) ruidoCurto(t + sw, camadas.batida, 9000, 1.2, s16 === 14 && e.abertos ? 0.25 : 0.03, s16 % 4 === 2 ? 0.28 : 0.16, 'highpass');
+    }
+  }
+  function agendar(){
+    while (prox < ctx.currentTime + 0.15) { tocarPasso(prox, passo); prox += PASSO; passo++; }
+  }
+  function mixar(key, tempo){
+    eraKey = key in ERAS ? key : 'inicio';
+    if (!ctx) return;
+    const m = ERAS[eraKey].mix, t = ctx.currentTime;
+    for (const n in camadas) camadas[n].gain.setTargetAtTime(m[n] || 0, t, tempo || 1.2);
+    aplicarAcorde(Math.floor(passo / 32), t, 1.2);
+  }
+  function ligar(){
+    if (!ctx && !criar()) return false;
+    try { ctx.resume(); } catch (e) {}
+    try { // truque do iPhone: um <audio> mudo no mesmo toque coloca o aparelho em modo "reprodução"
+      if (!window.__silencio) { const sr = 8000, n = 800, buf = new ArrayBuffer(44 + n), v = new DataView(buf); const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+        w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+        window.__silencio = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))); window.__silencio.loop = true; window.__silencio.setAttribute('playsinline', ''); }
+      const pp = window.__silencio.play(); if (pp && pp.catch) pp.catch(() => {});
+    } catch (e) {}
+    ligado = true; mixar(eraKey, 0.8);
+    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.75, ctx.currentTime, 0.6);
+    prox = ctx.currentTime + 0.05; clearInterval(timer); timer = setInterval(agendar, 40);
+    return true;
+  }
+  function desligar(){ ligado = false; try { window.__silencio && window.__silencio.pause(); } catch (e) {} if (!ctx) return; master.gain.setTargetAtTime(0, ctx.currentTime, 0.25); setTimeout(() => { if (!ligado) { clearInterval(timer); try { ctx.suspend(); } catch (e) {} } }, 1200); }
+  return { ERAS, ligar, desligar, mixar, get ligado(){ return ligado; }, get estado(){ return ctx ? ctx.state : 'nenhum'; } };
+})();
+
+// ---------- controle do som ----------
+const radio = (function(){
+  const btn = document.getElementById('som'), txt = document.getElementById('somTxt');
+  const noar = document.getElementById('noar'), noarTit = document.getElementById('noarTit'), noarTxt = document.getElementById('noarTxt'), noarBtn = document.getElementById('noarBtn');
+  let chave = null, esconde = null;
+  function chip(tit, texto, comBotao, fica){
+    noarTit.textContent = tit; noarTxt.textContent = texto; noarBtn.hidden = !comBotao; noar.classList.add('on');
+    clearTimeout(esconde); if (!fica) esconde = setTimeout(() => noar.classList.remove('on'), 4200);
+  }
+  function chaveAtual(){ const m = innerHeight * 0.55; let k = 'inicio'; for (const s of eras) if (s.getBoundingClientRect().top < m) k = s.id; return k; }
+  function anunciar(k){ const e = trilha.ERAS[k]; chip('Trilha · ' + (k === 'inicio' ? 'Abertura' : 'Era ' + document.getElementById(k).querySelector('.numeral').textContent) + ' · ' + e.nome, e.clima); }
+  function conferir(){ setTimeout(() => { if (trilha.ligado && trilha.estado !== 'running') chip('Som bloqueado', 'O navegador segurou o som. Toque para ativar.', true, true); }, 900); }
+  function ligar(){
+    if (!trilha.ligar()) { txt.textContent = 'Som indisponível'; btn.disabled = true; return; }
+    chave = chaveAtual(); trilha.mixar(chave, 0.8); anunciar(chave);
+    btn.setAttribute('aria-pressed', 'true'); txt.textContent = 'Desligar o som'; conferir();
+  }
+  function desligar(){ trilha.desligar(); noar.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); txt.textContent = 'Ligar o som'; }
+  btn.addEventListener('click', () => trilha.ligado ? desligar() : ligar());
+  noarBtn.addEventListener('click', () => { ligar(); });
+  document.getElementById('comecar').addEventListener('click', () => { if (!trilha.ligado) ligar(); setTimeout(() => document.getElementById('carta').scrollIntoView({ behavior: reduz ? 'auto' : 'smooth' }), 300); });
+  let pend = false;
+  addEventListener('scroll', () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; if (!trilha.ligado) return; const k = chaveAtual(); if (k !== chave) { chave = k; trilha.mixar(k, 1.4); anunciar(k); } }); }, { passive: true });
+  (function onda(){ window.__nivel = trilha.ligado ? 0.12 + 0.1 * Math.abs(Math.sin(performance.now() / 300)) : 0; requestAnimationFrame(onda); })();
+  return { ligarComIntro(){ if (!trilha.ligado) ligar(); }, entrouNaEra(){} };
+})();
+
+// ---------- app instalado: guarda o Ecos para abrir sem internet ----------
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.ai|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+
+// ---------- fotos de referência: toque para ampliar ----------
+document.querySelectorAll('.ref').forEach(f => f.addEventListener('click', () => f.classList.toggle('grande')));
+
+// ---------- abertura no celular ----------
+(function(){
+  const sp = document.getElementById('splash'); if (!sp) return;
+  const celular = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  if (!celular) { sp.remove(); return; }
+  document.documentElement.classList.add('travado');
+  sp.hidden = false;
+  const cv = sp.querySelector('canvas'), c = cv.getContext('2d'), freq = document.getElementById('spFreq');
+  let w, h, ini = performance.now(), vivo = true;
+  const pts = [];
+  function medir(){ w = cv.width = Math.round(innerWidth); h = cv.height = Math.round(innerHeight); pts.length = 0; const p = 22; for (let y = p / 2; y < h; y += p) for (let x = p / 2; x < w; x += p) pts.push(x, y); }
+  medir(); addEventListener('resize', medir);
+  const ruido = document.createElement('canvas'); ruido.width = 90; ruido.height = 160; const rc = ruido.getContext('2d'), img = rc.createImageData(90, 160);
+  function quadro(now){
+    if (!vivo) return;
+    const t = (now - ini) / 1000;
+    c.fillStyle = '#0b0b0b'; c.fillRect(0, 0, w, h);
+    // 0 a 1,6 s: chiado de sintonia
+    const chi = Math.max(0, 1 - Math.max(0, t - 1.2) / 0.8);
+    if (chi > 0) {
+      for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+      rc.putImageData(img, 0, 0); c.globalAlpha = 0.16 * chi; c.imageSmoothingEnabled = false; c.drawImage(ruido, 0, 0, w, h); c.globalAlpha = 1;
+    }
+    // frequência subindo
+    if (t < 1.8) freq.textContent = (88 + Math.min(1, t / 1.6) * 19.3).toFixed(1) + ' FM';
+    else freq.textContent = '107.3 FM';
+    // 2,4 s em diante: a grade de pontos aparece; a partir de 3,2 s, um ponto laranja acende e a onda se espalha
+    if (t > 2.2) {
+      const a = Math.min(1, (t - 2.2) / 0.8), cx = w / 2, cy = h * 0.42, fr = Math.max(0, t - 3.2) * 260;
+      for (let i = 0; i < pts.length; i += 2) {
+        const d = Math.hypot(pts[i] - cx, pts[i + 1] - cy), k = Math.max(0, Math.min(1, (fr - d) / 70));
+        c.fillStyle = 'rgba(' + Math.round(138 + 117 * k) + ',' + Math.round(138 - 71 * k) + ',' + Math.round(134 - 134 * k) + ',' + (0.22 * a + k * 0.45) + ')';
+        c.fillRect(pts[i] - 1, pts[i + 1] - 1, 2, 2);
+      }
+      if (t > 3.2) { c.beginPath(); c.arc(cx, cy, 4, 0, 6.283); c.fillStyle = '#ff4300'; c.fill(); }
+    }
+    requestAnimationFrame(quadro);
+  }
+  if (reduz) sp.classList.add('fim'); else { requestAnimationFrame(quadro); setTimeout(() => sp.classList.add('fim'), 4200); }
+  sp.addEventListener('click', e => { if (!sp.classList.contains('fim')) { sp.classList.add('fim', 'pulo'); } });
+  function entrar(comSom){
+    if (comSom) radio.ligarComIntro();
+    sp.classList.add('sai'); document.documentElement.classList.remove('travado');
+    setTimeout(() => { vivo = false; sp.remove(); }, 700);
+  }
+  document.getElementById('spSom').addEventListener('click', e => { e.stopPropagation(); entrar(true); });
+  document.getElementById('spMudo').addEventListener('click', e => { e.stopPropagation(); entrar(false); });
+})();
+})();
+</script>
+</body>
+</html>
