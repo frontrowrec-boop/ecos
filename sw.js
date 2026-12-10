@@ -1,5 +1,5 @@
 // Guarda o Ecos no aparelho para abrir rápido e sem internet.
-const VERSAO = 'ecos-v2-1';
+const VERSAO = 'ecos-v2-2';
 const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/icone-512.png', 'icones/apple-touch-icon.png',
   'refs/e02-1.jpg', 'refs/e02-4.jpg', 'refs/e3-4.jpg', 'refs/e4-2.jpg', 'refs/e5-2.jpg', 'refs/e6-1.jpg', 'refs/e6-4.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting())); });
