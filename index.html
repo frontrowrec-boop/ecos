@@ -278,6 +278,41 @@ button{font:inherit}
 .splash.pulo .sp-logo *{animation-duration:.01s !important;animation-delay:0s !important}
 .splash.sai{opacity:0;pointer-events:none}
 
+
+/* Versão estendida: cada era é um capítulo. A animação fica parada no fundo e a história passa por cima. */
+.era.cap{display:block;min-height:0;overflow:visible;align-items:normal;background:#0b0b0b}
+.era.cap::before{display:none}
+.cap-fundo{position:sticky;top:0;height:100svh;overflow:hidden;z-index:0}
+.cap-fundo canvas.cena{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.cap-fundo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b0b0b 0%,#0b0b0b00 22%,#0b0b0b33 55%,#0b0b0bb3 100%)}
+.cap-fundo .numeral{z-index:1}
+.cap-conteudo{position:relative;z-index:2;margin-top:-100svh}
+.cap-abre{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--gut) clamp(56px,9vw,110px);max-width:1200px;margin:0 auto;box-sizing:border-box;position:relative}
+.cap-abre .ref{top:clamp(72px,9vh,96px)}
+.cap-titulo{display:flex;flex-direction:column;gap:14px;max-width:760px}
+.cap-titulo h2{font-family:var(--f-frr);font-weight:800;color:var(--branco);font-size:clamp(46px,7.6vw,108px);line-height:.94;letter-spacing:-.025em}
+.cap-lead{font-family:var(--f-cupula);font-style:italic;color:var(--branco);font-size:clamp(19px,2vw,24px);line-height:1.45;max-width:40ch}
+.cap-dica{color:var(--concreto);margin-top:6px}
+.passos-cap{display:flex;flex-direction:column;gap:26vh;padding:6vh var(--gut) 40vh;max-width:1200px;margin:0 auto}
+.passo{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;max-width:600px;background:#0b0b0bd9;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #2a2826;border-left:2px solid var(--laranja);padding:24px 26px 26px 20px}
+.passo:nth-child(even){margin-left:auto}
+.passo-num{font-family:var(--f-blocos);font-size:13px;letter-spacing:.12em;color:var(--laranja);padding-top:5px}
+.passo h3{font-family:var(--f-frr);font-weight:700;font-size:clamp(21px,2.2vw,26px);color:var(--branco);line-height:1.15;margin-bottom:8px}
+.passo p{font-size:17px;line-height:1.6;color:#e2ddd4}
+.passo strong{color:var(--branco);font-weight:500}
+#era-0 .passo,#era-2 .passo{border-left-color:#8a8a86}
+#era-0 .passo-num,#era-2 .passo-num{color:var(--concreto)}
+#era-1 .passo{border-left-color:#b8542a}
+#era-1 .passo-num{color:#e0773f}
+@media (max-width:760px){
+  .cap-abre{padding-top:0;justify-content:space-between}
+  .cap-abre .ref{position:relative;top:auto;left:auto;margin:calc(70px + env(safe-area-inset-top,0px)) 0 28px}
+  .passos-cap{gap:16vh;padding-bottom:30vh}
+  .passo{grid-template-columns:40px minmax(0,1fr);padding:20px 18px 22px 14px}
+  .passo:nth-child(even){margin-left:0}
+  .passo p{font-size:16px}
+}
+
 /* Entrada suave onde o navegador suporta; o conteúdo fica visível em repouso */
 @media (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
@@ -405,51 +440,79 @@ button{font:inherit}
   </div>
 </section>
 
-<section class="era" id="era-0" style="--lar:0%" data-ano="2033" data-nome="O Dia Seguinte">
-  <canvas class="cena" data-cena="comunicado" aria-hidden="true"></canvas>
-  <figure class="ref" tabindex="0"><img src="refs/e02-1.jpg" alt="Prédio de governo em concreto"><figcaption>Referência</figcaption></figure>
-  <span class="numeral" aria-hidden="true">0</span>
-  <div class="era-txt surge">
-    <div>
-      <div class="era-num">ERA 0 · 2033 <i></i></div>
-      <h2>O Dia Seguinte</h2>
+<section class="era cap" id="era-0" style="--lar:0%" data-ano="2033" data-nome="O Dia Seguinte">
+  <div class="cap-fundo" aria-hidden="true">
+    <canvas class="cena" data-cena="comunicado"></canvas>
+    <span class="numeral">0</span>
+  </div>
+  <div class="cap-conteudo">
+    <div class="cap-abre">
+      <figure class="ref" tabindex="0"><img src="refs/e02-1.jpg" alt="Prédio de governo em concreto"><figcaption>Referência</figcaption></figure>
+      <div class="cap-titulo surge">
+        <div class="era-num">ERA 0 · 2033 <i></i></div>
+        <h2>O Dia Seguinte</h2>
+        <p class="cap-lead">O mundo de hoje rachando. Em um dia, quem tinha tudo decide o que todos podem saber.</p>
+        <p class="cap-dica mono">6 momentos · role para ler</p>
+      </div>
     </div>
-    <div class="corpo">
-      <p>O 1% mais rico do mundo funda a <strong>Cúpula da Prosperidade</strong>. No dia seguinte sai a Carta, e todos os governos se curvam.</p>
-      <p>Em menos de um ano, todas as universidades, institutos de tecnologia e escolas de ensino crítico fecham as portas. As luzes se apagam uma a uma. Os livros não são queimados: vão para o <strong>Acervo</strong>, longe do povo.</p>
+    <div class="passos-cap">
+      <article class="passo surge"><div class="passo-num">01</div><div><h3>A Cúpula</h3><p>Em 2033, o 1% mais rico do mundo cria a <strong>Cúpula da Prosperidade</strong>. No dia a dia, todos a chamam só de "a Cúpula". O nome oficial é irônico de propósito: ela se apresenta como quem trouxe prosperidade e ordem.</p></div></article>
+      <article class="passo surge"><div class="passo-num">02</div><div><h3>A Carta</h3><p>No dia seguinte sai a <strong>Carta da Prosperidade</strong>, com quatro leis: Dos Bens, Da Função, Da Circulação e Do Saber. Todos os governos se curvam.</p></div></article>
+      <article class="passo surge"><div class="passo-num">03</div><div><h3>Palavras bonitas</h3><p>A Cúpula nunca fala como vilã. As leis usam palavras como prosperidade, segurança e bem comum, e é por isso que os governos e o povo as aceitam.</p></div></article>
+      <article class="passo surge"><div class="passo-num">04</div><div><h3>A Lei IV</h3><p>É a mais importante: fica proibido disseminar e distribuir conhecimento crítico e tecnológico. Em menos de um ano, todas as universidades, institutos de tecnologia e escolas de ensino crítico são fechados. As luzes se apagam uma a uma.</p></div></article>
+      <article class="passo surge"><div class="passo-num">05</div><div><h3>O Acervo</h3><p>Os livros não são destruídos. A história de antes de 2033, a política, a economia e a ciência ficam guardadas no <strong>Acervo</strong>, longe do povo.</p></div></article>
+      <article class="passo surge"><div class="passo-num">06</div><div><h3>O que sustenta tudo</h3><p>A força existe em todas as épocas, mas o que sustenta a Ordem é a ignorância.</p></div></article>
     </div>
   </div>
 </section>
 
-<section class="era" id="era-1" style="--lar:10%" data-ano="2033–2108" data-nome="Os Anos de Fogo">
-  <canvas class="cena" data-cena="brasa" aria-hidden="true"></canvas>
-  <figure class="ref" tabindex="0"><img src="refs/e6-4.jpg" alt="Silhuetas contra fumaça laranja de fogo"><figcaption>Referência</figcaption></figure>
-  <span class="numeral" aria-hidden="true">I</span>
-  <div class="era-txt surge">
-    <div>
-      <div class="era-num">ERA I · 2033 A 2108 <i></i></div>
-      <h2>Os Anos de Fogo</h2>
+<section class="era cap" id="era-1" style="--lar:10%" data-ano="2033–2108" data-nome="Os Anos de Fogo">
+  <div class="cap-fundo" aria-hidden="true">
+    <canvas class="cena" data-cena="brasa"></canvas>
+    <span class="numeral">I</span>
+  </div>
+  <div class="cap-conteudo">
+    <div class="cap-abre">
+      <figure class="ref" tabindex="0"><img src="refs/e6-4.jpg" alt="Silhuetas contra fumaça laranja de fogo"><figcaption>Referência</figcaption></figure>
+      <div class="cap-titulo surge">
+        <div class="era-num">ERA I · 2033 A 2108 <i></i></div>
+        <h2>Os Anos de Fogo</h2>
+        <p class="cap-lead">Três gerações de guerra. O laranja aparece pela primeira vez, mas ainda é só brasa.</p>
+        <p class="cap-dica mono">4 momentos · role para ler</p>
+      </div>
     </div>
-    <div class="corpo">
-      <p>Três gerações de guerra. Quem resiste à Cúpula queima, e tudo o que fica fora do controle dela vira <strong>Terra Queimada</strong>.</p>
-      <p>O laranja aparece pela primeira vez, mas ainda é só <span class="brasa">brasa</span>: fogo de quem perdeu.</p>
+    <div class="passos-cap">
+      <article class="passo surge"><div class="passo-num">01</div><div><h3>A guerra</h3><p>Quem não aceita a Carta resiste. São mais de setenta anos de guerra, cerca de três gerações vivendo entre o fogo e a fumaça.</p></div></article>
+      <article class="passo surge"><div class="passo-num">02</div><div><h3>A Terra Queimada</h3><p>Tudo o que fica fora do controle da Cúpula é destruído. O que sobra de fora da Ordem passa a ser chamado de <strong>Terra Queimada</strong>.</p></div></article>
+      <article class="passo surge"><div class="passo-num">03</div><div><h3>Os poucos de fora</h3><p>Longe da Ordem, pouquíssimas comunidades sobrevivem. Uma delas é <strong>Raiz</strong>, que aprende por tentativa e erro a plantar, construir e produzir sem o sistema: o conhecimento prático.</p></div></article>
+      <article class="passo surge"><div class="passo-num">04</div><div><h3>Brasa</h3><p>O laranja aparece pela primeira vez, mas ainda é só <span class="brasa">brasa</span>: fogo de quem perdeu.</p></div></article>
     </div>
   </div>
 </section>
 
-<section class="era" id="era-2" style="--lar:0%" data-ano="2108" data-nome="A Ordem">
-  <canvas class="cena" data-cena="ordem" aria-hidden="true"></canvas>
-  <figure class="ref" tabindex="0"><img src="refs/e02-4.jpg" alt="Prédios residenciais de concreto repetidos"><figcaption>Referência</figcaption></figure>
-  <span class="numeral" aria-hidden="true">II</span>
-  <div class="era-txt surge">
-    <div>
-      <div class="era-num">ERA II · 2108 A ~2185 <i></i></div>
-      <h2>A Ordem</h2>
+<section class="era cap" id="era-2" style="--lar:0%" data-ano="2108" data-nome="A Ordem">
+  <div class="cap-fundo" aria-hidden="true">
+    <canvas class="cena" data-cena="ordem"></canvas>
+    <span class="numeral">II</span>
+  </div>
+  <div class="cap-conteudo">
+    <div class="cap-abre">
+      <figure class="ref" tabindex="0"><img src="refs/e02-4.jpg" alt="Prédios residenciais de concreto repetidos"><figcaption>Referência</figcaption></figure>
+      <div class="cap-titulo surge">
+        <div class="era-num">ERA II · 2108 A ~2185 <i></i></div>
+        <h2>A Ordem</h2>
+        <p class="cap-lead">Tudo é dado. Nada é escolhido.</p>
+        <p class="cap-dica mono">7 momentos · role para ler</p>
+      </div>
     </div>
-    <div class="corpo">
-      <p>A <strong>Cidade 1</strong> é fundada e a guerra acaba. Em volta dela, os <strong>Blocos</strong>: numerados, cada um com sua indústria, seu uniforme, suas sirenes e seus Ciclos de trabalho.</p>
-      <p>Não é miséria. É uma gaiola confortável, como o adiantamento de uma gravadora. Todos se movem no mesmo ritmo. A única voz é a Rádio da Cúpula.</p>
-      <p>As paredes são cobertas de marcações oficiais: números, códigos de Ciclo, setas. Quem trabalha na Cidade 1 entra e sai pelos portões todos os dias.</p>
+    <div class="passos-cap">
+      <article class="passo surge"><div class="passo-num">01</div><div><h3>A Cidade 1</h3><p>Em 2108 a Cúpula funda a <strong>Cidade 1</strong>, a capital, onde moram os mais ricos e poderosos. Ali ficam o Acervo, aberto só a quem mora na cidade, e a Rádio.</p></div></article>
+      <article class="passo surge"><div class="passo-num">02</div><div><h3>O fim da guerra</h3><p>A fundação da Cidade 1 encerra a guerra. A Cúpula oferece segurança em troca de trabalho, e um povo exausto aceita.</p></div></article>
+      <article class="passo surge"><div class="passo-num">03</div><div><h3>Os Blocos</h3><p>Em volta da Cidade 1 ficam os <strong>Blocos</strong>, para o resto da população. São numerados (Bloco 7, Bloco 12), e cada um cuida de uma indústria. Todos trabalham para a Cúpula, e alguns entram na Cidade 1 todos os dias para trabalhar.</p></div></article>
+      <article class="passo surge"><div class="passo-num">04</div><div><h3>A gaiola confortável</h3><p>Os Blocos não são feios nem miseráveis. A casa é dada, a escola ensina só a função do Bloco e o lazer é a Rádio da Cúpula. É como o adiantamento de uma gravadora.</p></div></article>
+      <article class="passo surge"><div class="passo-num">05</div><div><h3>O mesmo ritmo</h3><p>Cada Bloco tem seu uniforme. O dia é marcado por sirenes e Ciclos de trabalho. As paredes são cobertas de marcações oficiais: números de Bloco, códigos de Ciclo, setas de serviço. Agentes da Cúpula vigiam as ruas o tempo todo.</p></div></article>
+      <article class="passo surge"><div class="passo-num">06</div><div><h3>A única voz</h3><p>A única rádio que existe é a da Cúpula, e ela toca a música oficial. Cantar fora dela ainda não é proibido: ninguém fez nada que importasse.</p></div></article>
+      <article class="passo surge"><div class="passo-num">07</div><div><h3>A espera</h3><p>Quando as últimas resistências morrem, a Cúpula espalha uma profecia. E o povo passa a esperar.</p></div></article>
     </div>
   </div>
 </section>
@@ -462,52 +525,91 @@ button{font:inherit}
   </div>
 </section>
 
-<section class="era" id="era-3" style="--lar:18%" data-ano="~2188" data-nome="A Voz de Fora">
-  <canvas class="cena" data-cena="voz" aria-hidden="true"></canvas>
-  <figure class="ref" tabindex="0"><img src="refs/e3-4.jpg" alt="Homem do campo de jaqueta gasta e boina vermelha"><figcaption>Referência</figcaption></figure>
-  <span class="numeral" aria-hidden="true">III</span>
-  <div class="era-txt surge">
-    <div>
-      <div class="era-num">ERA III · ~2188 <i></i></div>
-      <h2>A Voz de Fora</h2>
+<section class="era cap" id="era-3" style="--lar:18%" data-ano="~2188" data-nome="A Voz de Fora">
+  <div class="cap-fundo" aria-hidden="true">
+    <canvas class="cena" data-cena="voz"></canvas>
+    <span class="numeral">III</span>
+  </div>
+  <div class="cap-conteudo">
+    <div class="cap-abre">
+      <figure class="ref" tabindex="0"><img src="refs/e3-4.jpg" alt="Homem do campo de jaqueta gasta e boina vermelha"><figcaption>Referência</figcaption></figure>
+      <div class="cap-titulo surge">
+        <div class="era-num">ERA III · ~2188 <i></i></div>
+        <h2>A Voz de Fora</h2>
+        <p class="cap-lead">O Amato chega como um curioso e morre como mártir. No meio do caminho, rouba o que a Cúpula esconde e deixa guardado para quem viesse depois.</p>
+        <p class="cap-dica mono">11 momentos · role para ler</p>
+      </div>
     </div>
-    <div class="corpo">
-      <p><strong>Amato</strong> sai de Raiz, uma vila que sobreviveu fora da Ordem, e chega aos Blocos. É o único ponto fora do ritmo. Por causa da roupa, é levado ao Primeiro Ministro, que o mantém por perto: quer descobrir onde fica Raiz.</p>
-      <p>Morando na Cidade 1, ele lê no Acervo e vê como os Blocos são explorados. Começa a <span class="laranja">roubar livros</span> e a escondê-los numa casa quase bunker nos Blocos: a <strong>HUB</strong>. Com o Nico, ensina o povo, marca nas paredes o caminho até lá e esconde nas músicas como segui-lo.</p>
-      <p>A Cúpula arma uma isca: o Amato corre para avisar Raiz e mostra o caminho sem saber. Raiz é queimada, e ele é executado nos portões da Cidade 1. A HUB nunca é encontrada.</p>
+    <div class="passos-cap">
+      <article class="passo surge"><div class="passo-num">01</div><div><h3>Raiz</h3><p>Longe da Ordem, Raiz é governada por três chefes com o mesmo poder, para que nenhuma família concentre o comando. Silvano é um deles. O filho dele, <strong>Amato</strong>, canta, mas do filho de um chefe se espera que aprenda o trabalho da terra e dê o exemplo, não que cante.</p></div></article>
+      <article class="passo surge"><div class="passo-num">02</div><div><h3>A chegada</h3><p>Por volta de 2188, o Amato sai de Raiz e chega aos Blocos. <strong>Nico</strong>, o primeiro morador a ajudá-lo, vira seu amigo. As roupas diferentes chamam a atenção dos agentes, que o levam ao Primeiro Ministro, na Cidade 1.</p></div></article>
+      <article class="passo surge"><div class="passo-num">03</div><div><h3>O interrogatório</h3><p>O Ministro <strong>Octávio Varela</strong> o recebe com gentileza. O Amato conta que cresceu numa vila fora do controle da Cúpula. Como quase ninguém sobreviveu fora da Ordem, o Ministro entende que podem existir Raiz e outras vilas como ela, e decide manter o Amato por perto.</p></div></article>
+      <article class="passo surge"><div class="passo-num">04</div><div><h3>Os meses na Cidade 1</h3><p>O Amato passa alguns meses morando na Cidade 1. Lá o Acervo é aberto a quem mora na cidade, e ele lê. Também circula entre a cidade e os Blocos. Dá ao Ministro muitas informações, mas nunca a localização exata de Raiz.</p></div></article>
+      <article class="passo surge"><div class="passo-num">05</div><div><h3>O despertar</h3><p>Vivendo dos dois lados, o Amato percebe que o povo dos Blocos é explorado pela Cidade 1 e pela Cúpula. Entende que só uma revolução muda isso.</p></div></article>
+      <article class="passo surge"><div class="passo-num">06</div><div><h3>A HUB</h3><p>Ele começa a <span class="laranja">roubar livros do Acervo</span> e levá-los aos Blocos. Encontra uma casa escondida, quase um bunker, e guarda ali os livros: é a <strong>HUB</strong>. Com o Nico, ensina e organiza o povo. Desenha nas paredes um caminho sutil até a HUB e coloca nas músicas como segui-lo. O povo começa a chamá-lo de escolhido.</p></div></article>
+      <article class="passo surge"><div class="passo-num">07</div><div><h3>A fuga</h3><p>O Ministro percebe a movimentação e manda prendê-lo. O Amato foge. O Nico fica nos Blocos para proteger a HUB. Começa a caçada aos apoiadores: muitos são mortos ou presos. Entre os presos está um menino de uns 10 anos, que estava junto dos pais quando eles foram mortos.</p></div></article>
+      <article class="passo surge"><div class="passo-num">08</div><div><h3>A armadilha</h3><p>O Ministro finge que já sabe onde fica Raiz e que vai invadi-la. O Amato corre para avisar o pai, sem saber que está sendo seguido. Era esse o plano: o próprio Amato mostra o caminho.</p></div></article>
+      <article class="passo surge"><div class="passo-num">09</div><div><h3>A queima de Raiz</h3><p>Os agentes chegam, Raiz é queimada e Silvano morre. Os sobreviventes se espalham pela Terra Queimada: Raiz deixa de ser um lugar e vira um povo. O Amato é capturado.</p></div></article>
+      <article class="passo surge"><div class="passo-num">10</div><div><h3>A morte</h3><p>O Amato é levado de volta e executado nos portões da Cidade 1, para que todo o povo dos Blocos veja. O Nico já está morto: foi pego na caçada e não entregou a HUB. A HUB e os livros roubados nunca são encontrados.</p></div></article>
+      <article class="passo surge"><div class="passo-num">11</div><div><h3>O que fica</h3><p>As músicas. A Cúpula mata a pessoa, mas não consegue apagar o que ela ensinou.</p></div></article>
     </div>
   </div>
 </section>
 
-<section class="era" id="era-4" style="--lar:6%" data-ano="~2190" data-nome="O Silêncio">
-  <canvas class="cena" data-cena="silencio" aria-hidden="true"></canvas>
-  <figure class="ref" tabindex="0"><img src="refs/e4-2.jpg" alt="Pessoa sentada sob um feixe de luz"><figcaption>Referência</figcaption></figure>
-  <span class="numeral" aria-hidden="true">IV</span>
-  <div class="era-txt surge">
-    <div>
-      <div class="era-num">ERA IV · ~2190 A 2245 <i></i></div>
-      <h2>O Silêncio</h2>
+<section class="era cap" id="era-4" style="--lar:6%" data-ano="~2190" data-nome="O Silêncio">
+  <div class="cap-fundo" aria-hidden="true">
+    <canvas class="cena" data-cena="silencio"></canvas>
+    <span class="numeral">IV</span>
+  </div>
+  <div class="cap-conteudo">
+    <div class="cap-abre">
+      <figure class="ref" tabindex="0"><img src="refs/e4-2.jpg" alt="Pessoa sentada sob um feixe de luz"><figcaption>Referência</figcaption></figure>
+      <div class="cap-titulo surge">
+        <div class="era-num">ERA IV · ~2190 A 2245 <i></i></div>
+        <h2>O Silêncio</h2>
+        <p class="cap-lead">Luto, prisão e segredo. O laranja quase some, mas as músicas continuam vivas onde ninguém está ouvindo.</p>
+        <p class="cap-dica mono">7 momentos · role para ler</p>
+      </div>
     </div>
-    <div class="corpo">
-      <p>Vem a <strong>Lei do Silêncio</strong>: só canta quem é registrado e aprovado pela Cúpula. As músicas do Amato viram crime.</p>
-      <p>Quem as canta vai preso. Sem perceber, a Cúpula junta num só lugar todos os que guardam aquelas letras. Lá dentro, <strong>Seu Dito</strong>, preso ainda menino na caçada aos amigos do Amato, risca os anos na parede e passa mais de 50 deles ensinando cada música a cada nova leva de presos.</p>
+    <div class="passos-cap">
+      <article class="passo surge"><div class="passo-num">01</div><div><h3>A Lei do Silêncio</h3><p>Depois da morte do Amato vem a <strong>Lei do Silêncio</strong>: só canta quem é registrado e aprovado pela Cúpula. As músicas do Amato viram crime.</p></div></article>
+      <article class="passo surge"><div class="passo-num">02</div><div><h3>Sem fé</h3><p>A esperança desaba. Uns dizem que não existe escolhido; outros, que ele já morreu. A espera volta, agora sem fé.</p></div></article>
+      <article class="passo surge"><div class="passo-num">03</div><div><h3>Raiz espalhada</h3><p>Os dois chefes que sobreviveram ao ataque mantêm o povo de Raiz unido na Terra Queimada, espalhado e escondido.</p></div></article>
+      <article class="passo surge"><div class="passo-num">04</div><div><h3>A prisão</h3><p>As canções passam de boca em boca e, sobretudo, sobrevivem na prisão, para onde vai quem as canta. Sem perceber, a Cúpula junta num só lugar todos os que guardam aquelas letras.</p></div></article>
+      <article class="passo surge"><div class="passo-num">05</div><div><h3>Seu Dito</h3><p>O menino preso na caçada cresce ali dentro. Ele ouviu o Amato cantar muitas vezes. Por ser criança na época, nunca soube onde ficava a HUB. Passa mais de 50 anos preso, riscando os anos na parede e ensinando as músicas a cada nova leva de presos.</p></div></article>
+      <article class="passo surge"><div class="passo-num">06</div><div><h3>As letras mudam</h3><p>Em mais de 50 anos de boca em boca, as letras vão mudando um pouco. Só quem ouviu o Amato cantar sabe a versão certa.</p></div></article>
+      <article class="passo surge"><div class="passo-num">07</div><div><h3>O caminho apagado</h3><p>Lá fora, as marcas do Amato nas paredes vão sendo apagadas pelo tempo. Só as músicas guardam as pistas de como chegar à HUB.</p></div></article>
     </div>
   </div>
 </section>
 
-<section class="era" id="era-5" style="--lar:48%" data-ano="~2245" data-nome="Os FRRentes">
-  <canvas class="cena" data-cena="muros" aria-hidden="true"></canvas>
-  <figure class="ref" tabindex="0"><img src="refs/e5-2.jpg" alt="Estúdio caseiro com abajures acesos"><figcaption>Referência</figcaption></figure>
-  <span class="numeral" aria-hidden="true">V</span>
-  <div class="era-txt surge">
-    <div>
-      <div class="era-num">ERA V · ~2245 <i></i></div>
-      <h2>Os <span class="laranja">FRR</span>entes</h2>
+<section class="era cap" id="era-5" style="--lar:48%" data-ano="~2245" data-nome="Os FRRentes">
+  <div class="cap-fundo" aria-hidden="true">
+    <canvas class="cena" data-cena="muros"></canvas>
+    <span class="numeral">V</span>
+  </div>
+  <div class="cap-conteudo">
+    <div class="cap-abre">
+      <figure class="ref" tabindex="0"><img src="refs/e5-2.jpg" alt="Estúdio caseiro com abajures acesos"><figcaption>Referência</figcaption></figure>
+      <div class="cap-titulo surge">
+        <div class="era-num">ERA V · ~2245 <i></i></div>
+        <h2>Os <span class="laranja">FRR</span>entes</h2>
+        <p class="cap-lead">A Elis começa onde o Amato terminou: na prisão, onde a Cúpula juntou, sem perceber, todos os que guardavam as músicas dele.</p>
+        <p class="cap-dica mono">11 momentos · role para ler</p>
+      </div>
     </div>
-    <div class="corpo">
-      <p><strong>Elis</strong> é presa aos 11 anos por se colocar na frente de alguém que apanhava. Na prisão, Seu Dito ensina a ela a versão certa das letras. Aos 18 ela foge e, foragida, decifra nas músicas o caminho até a <strong>HUB</strong>, com os livros do Amato intactos.</p>
-      <p>Lá encontra uma anotação do Amato, quase apagada, onde só se leem três letras: <span class="laranja">F, R, R</span>. Junta com "os da frente" e nasce o nome. Picha FRR por cima das marcações oficiais, e as pichações apontam o caminho até a HUB. Os agentes acham que é código oficial e não apagam.</p>
-      <p>Na HUB eles leem os livros, fazem música como protesto e se organizam. Ninguém é dono da música de ninguém.</p>
+    <div class="passos-cap">
+      <article class="passo surge"><div class="passo-num">01</div><div><h3>Os Blocos</h3><p>A <strong>Elis</strong> nasce nos Blocos por volta de 2225, perto do controle da Cúpula. Curiosa, gentil e voraz. Ainda criança, percebe as amarras e se revolta.</p></div></article>
+      <article class="passo surge"><div class="passo-num">02</div><div><h3>A prisão</h3><p>Aos 11 anos, é presa por tentar ajudar alguém que sofria repressão. Lá conhece pessoas que também querem derrubar o sistema, mas não conseguem se organizar.</p></div></article>
+      <article class="passo surge"><div class="passo-num">03</div><div><h3>O mentor</h3><p>Durante os 7 anos em que ela fica presa, <strong>Seu Dito</strong> ensina a ela as músicas do Amato na versão certa e o que elas querem dizer. É assim que a Elis entende mensagens que quase ninguém entendia, incluindo as pistas de como chegar à HUB.</p></div></article>
+      <article class="passo surge"><div class="passo-num">04</div><div><h3>A fuga</h3><p>Aos 18 anos, a Elis foge com um grupo de presos. Seu Dito fica para trás, e todos acham que ele morreu.</p></div></article>
+      <article class="passo surge"><div class="passo-num">05</div><div><h3>Foragida</h3><p>Escondida nos Blocos e procurada pela Cúpula, ela decifra os trechos das letras que explicam o caminho. As marcas do Amato já tinham sumido, mas as músicas a levam direto à <strong>HUB</strong>, com os livros roubados intactos.</p></div></article>
+      <article class="passo surge"><div class="passo-num">06</div><div><h3>A anotação</h3><p>Na HUB, a Elis acha uma anotação antiga do Amato, quase apagada. Só três letras ainda se destacam: <span class="laranja">F, R, R</span>.</p></div></article>
+      <article class="passo surge"><div class="passo-num">07</div><div><h3>Os da frente</h3><p>Nos Blocos, quem se coloca na frente para proteger alguém da repressão é chamado de "os da frente". Foi isso que levou a Elis à prisão. Ela junta as três letras com essa ideia e cria o nome <strong>FRRentes</strong>.</p></div></article>
+      <article class="passo surge"><div class="passo-num">08</div><div><h3>A base</h3><p>Por volta dos 20 anos, a Elis faz da HUB a base do grupo: lá eles leem os livros, fazem música como protesto e se organizam. Ninguém é dono da música de ninguém.</p></div></article>
+      <article class="passo surge"><div class="passo-num">09</div><div><h3>A marca nos muros</h3><p>Ela picha <span class="laranja">FRR</span> por cima das marcações oficiais da Cúpula, e as pichações mostram o caminho até a HUB. Nos Blocos tudo tem código, então a marca parece oficial e os agentes não apagam. É o mesmo truque do Amato: esconder a resistência dentro do que o sistema permite.</p></div></article>
+      <article class="passo surge"><div class="passo-num">10</div><div><h3>O nome pega</h3><p>O povo lê a marca em voz alta e começa a dizer FRRentes. Quando a Cúpula percebe, o nome já está na boca de todos os Blocos.</p></div></article>
+      <article class="passo surge"><div class="passo-num">11</div><div><h3>A desconfiança</h3><p>Mesmo assim, muita gente não acredita nela: o escolhido já morreu. A Elis conquista apoio pelos atos, um Bloco de cada vez.</p></div></article>
     </div>
   </div>
 </section>
@@ -687,7 +789,7 @@ button{font:inherit}
 </main>
 
 <footer class="rodape">
-  <span class="mono">Confidencial · uso interno · v3 · história de 10/12/2026</span>
+  <span class="mono">Confidencial · uso interno · v4 · versão estendida · história de 10/12/2026</span>
   <span class="mono">Trilha gerada no próprio aparelho · fotos de referência do Pinterest, não são da FRR</span>
 </footer>
 
