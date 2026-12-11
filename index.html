@@ -313,6 +313,12 @@ button{font:inherit}
   .passo p{font-size:16px}
 }
 
+/* Aviso de versão nova */
+.atualizar{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--laranja);color:#140600;border:0;padding:12px 22px;cursor:pointer;box-shadow:0 14px 40px #000a;animation:desceAviso .5s ease}
+.atualizar .mono{color:#5a1a00;font-size:10.5px}
+.atualizar strong{font-family:var(--f-frr);font-weight:700;font-size:16px}
+@keyframes desceAviso{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translateX(-50%)}}
+
 /* Entrada suave onde o navegador suporta; o conteúdo fica visível em repouso */
 @media (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
@@ -1277,6 +1283,23 @@ const radio = (function(){
 
 // ---------- app instalado: guarda o Ecos para abrir sem internet ----------
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.ai|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+
+// ---------- versão nova: o app instalado confere ao abrir e ao voltar para a tela ----------
+const VERSAO_APP = '2026-12-10-b';
+let avisouVersao = false;
+function conferirVersao(){
+  if (avisouVersao || !/^https?:/.test(location.protocol)) return;
+  fetch('versao.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !j.versao || j.versao === VERSAO_APP) return;
+    avisouVersao = true;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'atualizar';
+    b.innerHTML = '<span class="mono">Versão nova do Ecos</span><strong>Toque para atualizar</strong>';
+    b.addEventListener('click', () => { b.disabled = true; caches && caches.keys ? caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).finally(() => location.reload()) : location.reload(); });
+    document.body.appendChild(b);
+  }).catch(() => {});
+}
+conferirVersao();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') conferirVersao(); });
 
 // ---------- fotos de referência: toque para ampliar ----------
 const fotos = document.querySelectorAll('.ref');
