@@ -472,6 +472,7 @@ button{font:inherit}
 .menu-aberto .gaveta #abaP{transition-delay:.16s}
 .menu-aberto .gaveta #abaH{transition-delay:.20s}
 .menu-aberto .gaveta #abaA{transition-delay:.24s}
+.menu-aberto .gaveta #abaM{transition-delay:.28s}
 .gaveta{overflow-y:auto}
 #pers{max-width:1040px;margin:0 auto;padding:calc(92px + env(safe-area-inset-top,0px)) 16px 80px;min-height:100svh}
 #pers h2{font-family:var(--f-cupula);font-weight:400;font-size:clamp(40px,7vw,60px);color:var(--branco);line-height:1;text-align:center}
@@ -1018,8 +1019,8 @@ button{font:inherit}
   <button type="button" class="item" id="abaU" aria-current="true"><em>01</em><span><b>Universo</b><small>A história do mundo</small></span><i></i></button>
   <button type="button" class="item" id="abaP" aria-current="false"><em>02</em><span><b>Personagens</b><small>Quem carrega a hist&oacute;ria</small></span><i></i></button>
   <button type="button" class="item" id="abaH" aria-current="false"><em>03</em><span><b>HQs</b><small>A estante</small></span><i></i></button>
-  
   <button type="button" class="item" id="abaA" aria-current="false"><em>04</em><span><b>Aplica&ccedil;&otilde;es</b><small>O Ecos na FRR</small></span><i></i></button>
+  <button type="button" class="item" id="abaM" aria-current="false"><em>05</em><span><b>Mapa</b><small>A Cidade 1 em 3D · esbo&ccedil;o</small></span><i></i></button>
   <div class="g-pe">Confidencial · uso interno</div>
 </nav>
 <div class="leitor" id="leitor" hidden role="dialog" aria-modal="true" aria-label="Leitor de HQ">
@@ -1527,7 +1528,7 @@ const radio = (function(){
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.ai|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 
 // ---------- versão nova: o app instalado confere ao abrir e ao voltar para a tela ----------
-const VERSAO_APP='2026-12-15-b';
+const VERSAO_APP='2026-12-15-c';
 let avisouVersao = false;
 function conferirVersao(){
   if (avisouVersao || !/^https?:/.test(location.protocol)) return;
@@ -1915,7 +1916,7 @@ function secao(nome){
   menu(false);escolher(null);scrollTo({top:0,behavior:'instant'});
 }
 $('bMenu').onclick=()=>menu(true);$('veu').onclick=()=>menu(false);
-$('abaH').onclick=()=>secao('hq');$('abaU').onclick=()=>secao('u');$('abaP').onclick=()=>secao('pers');$('abaA').onclick=()=>secao('apl');$('irPers').onclick=()=>secao('pers');
+$('abaH').onclick=()=>secao('hq');$('abaU').onclick=()=>secao('u');$('abaP').onclick=()=>secao('pers');$('abaA').onclick=()=>secao('apl');$('abaM').onclick=()=>{location.href='mapa/index.html';};$('irPers').onclick=()=>secao('pers');
 document.querySelector('.marca').addEventListener('click',()=>secao('u'));
 addEventListener('resize',()=>{if(!leitor.hidden){medida();if(guiado)enquadrar();}});
 })();
