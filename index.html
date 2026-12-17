@@ -1528,7 +1528,7 @@ const radio = (function(){
 try { if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.ai|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 
 // ---------- versão nova: o app instalado confere ao abrir e ao voltar para a tela ----------
-const VERSAO_APP='2026-12-15-c';
+const VERSAO_APP='2026-12-16-a';
 let avisouVersao = false;
 function conferirVersao(){
   if (avisouVersao || !/^https?:/.test(location.protocol)) return;
